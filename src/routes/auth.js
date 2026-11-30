@@ -11,7 +11,16 @@ router.post(
   '/register',
   authLimiter,
   [
-    body('email').isEmail().normalizeEmail(),
+    body('email')
+      .isEmail()
+      .normalizeEmail()
+      .custom((email) => {
+        if (process.env.TESTING_MODE === 'true') return true;
+        if (!String(email).toLowerCase().endsWith('@udayton.edu')) {
+          throw new Error('University of Dayton email required');
+        }
+        return true;
+      }),
     body('password').isLength({ min: 8 }),
     body('name').trim().notEmpty(),
     body('university').trim().notEmpty(),

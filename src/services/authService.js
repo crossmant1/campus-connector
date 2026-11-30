@@ -7,6 +7,7 @@ const emailService = require('./emailService');
 class AuthService {
   async register(email, password, name, university) {
     const client = await pool.connect();
+    const testingMode = process.env.TESTING_MODE === 'true';
     try {
       await client.query('BEGIN');
 
@@ -22,13 +23,13 @@ class AuthService {
 
       // Hash password
       const passwordHash = await bcrypt.hash(password, 12);
-      const verificationToken = crypto.randomBytes(32).toString('hex');
+      const verificationToken = testingMode ? null : crypto.randomBytes(32).toString('hex');
 
       // Create user
       const userResult = await client.query(
-        `INSERT INTO users (email, password_hash, verification_token) 
-         VALUES ($1, $2, $3) RETURNING id, email, role`,
-        [email, passwordHash, verificationToken]
+        `INSERT INTO users (email, password_hash, verification_token, is_verified) 
+         VALUES ($1, $2, $3, $4) RETURNING id, email, role`,
+        [email, passwordHash, verificationToken, testingMode]
       );
 
       const user = userResult.rows[0];
@@ -42,8 +43,9 @@ class AuthService {
 
       await client.query('COMMIT');
 
-      // Send verification email
-      await emailService.sendVerificationEmail(email, verificationToken);
+      if (!testingMode) {
+        await emailService.sendVerificationEmail(email, verificationToken);
+      }
 
       return user;
     } catch (error) {

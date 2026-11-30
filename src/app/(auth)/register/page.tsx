@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 
+const testingMode = process.env.NEXT_PUBLIC_TESTING_MODE === 'true';
+
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuthStore();
@@ -34,8 +36,9 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!formData.email.includes("udayton.edu")){
-      setError('Not a University of Dayton Email');
+    const isUdaytonEmail = formData.email.toLowerCase().endsWith('@udayton.edu');
+    if (!testingMode && !isUdaytonEmail) {
+      setError('Use a University of Dayton email (@udayton.edu)');
       setIsLoading(false);
       return;
     }
@@ -48,6 +51,10 @@ export default function RegisterPage() {
 
     try {
       await register(formData.email, formData.password, formData.name, formData.university);
+      if (testingMode) {
+        router.push('/login');
+        return;
+      }
       setSuccess(true);
       setTimeout(() => router.push('/login'), 3000);
     } catch (err: any) {
@@ -104,7 +111,7 @@ export default function RegisterPage() {
               type="email"
               required
               className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-              placeholder="Email address"
+              placeholder={testingMode ? 'Email address' : '@udayton.edu'}
               value={formData.email}
               onChange={handleChange}
             />

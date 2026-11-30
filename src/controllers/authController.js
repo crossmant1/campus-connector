@@ -8,7 +8,9 @@ class AuthController {
       const user = await authService.register(email, password, name, university);
       
       res.status(201).json({
-        message: 'Registration successful. Please check your email to verify your account.',
+        message: process.env.TESTING_MODE === 'true'
+          ? 'Registration successful. You can log in now.'
+          : 'Registration successful. Please check your email to verify your account.',
         userId: user.id,
       });
     } catch (error) {
