@@ -9,6 +9,7 @@
   "dev:api": "nodemon src/server.js",
   "dev:web": "next dev -p 3000",
   "migrate": "node src/database/migrate.js",
+  "migrate:profile": "node src/database/migrateProfileAvailability.js",
   "seed": "node src/database/seed.js",
   "test": "jest --coverage",
   "lint": "eslint ."

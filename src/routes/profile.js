@@ -6,6 +6,20 @@ const validate = require('../middleware/validator');
 
 const router = express.Router();
 
+const availabilityBlockValidator = body('weeklyAvailability').isArray({ min: 1 })
+  .withMessage('At least one weekly availability block is required')
+  .bail()
+  .custom((blocks) => blocks.every((block) => (
+    block &&
+    Number.isInteger(block.dayOfWeek) && block.dayOfWeek >= 0 && block.dayOfWeek <= 6 &&
+    typeof block.startTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.startTime) &&
+    typeof block.endTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.endTime) &&
+    block.startTime < block.endTime
+  )))
+  .withMessage('Availability blocks must have a valid weekday and an end time after the start time');
+
+router.get('/courses', authenticateToken, profileController.getCourses);
+
 router.get('/:userId', authenticateToken, profileController.getProfile);
 
 router.put(
@@ -19,6 +33,9 @@ router.put(
     body('linkedin_url').optional().isURL(),
     body('github_url').optional().isURL(),
     body('graduation_year').optional().isInt({ min: 2000, max: 2050 }),
+    body('courseIds').isArray({ min: 1 }).withMessage('At least one course is required'),
+    body('courseIds.*').isUUID().withMessage('Each course must be a valid course ID'),
+    availabilityBlockValidator,
     validate,
   ],
   profileController.updateProfile
@@ -41,10 +58,7 @@ router.post(
   '/courses',
   authenticateToken,
   [
-    body('courseCode').trim().notEmpty(),
-    body('courseName').trim().notEmpty(),
-    body('department').trim().notEmpty(),
-    body('university').trim().notEmpty(),
+    body('courseId').isUUID(),
     validate,
   ],
   profileController.addCourse

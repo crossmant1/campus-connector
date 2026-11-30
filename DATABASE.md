@@ -27,6 +27,8 @@ Core user authentication and account information.
 ### profiles
 Extended user profile information.
 
+For an existing database, apply the additive availability change with `npm run migrate:profile`. Fresh databases receive the same column from `schema.sql`.
+
 | Column | Type | Description |
 |--------|------|-------------|
 | id | UUID | Primary key |
@@ -39,6 +41,7 @@ Extended user profile information.
 | linkedin_url | VARCHAR(500) | LinkedIn profile URL |
 | github_url | VARCHAR(500) | GitHub profile URL |
 | graduation_year | INTEGER | Expected graduation year |
+| weekly_availability | JSONB | Recurring weekly time blocks (dayOfWeek, startTime, endTime) |
 
 ### skills
 Available skills in the system.

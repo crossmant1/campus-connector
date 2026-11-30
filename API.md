@@ -80,8 +80,11 @@ Get current user information (requires authentication).
 #### GET /profile/:userId
 Get user profile by ID.
 
+#### GET /profile/courses?search=<term>
+List up to 100 existing catalog courses, optionally searching the code, name, or department. Course records are not created through profile endpoints.
+
 #### PUT /profile
-Update current user's profile.
+Save the current user's profile. A save must include at least one existing course ID and one weekly availability block. The profile fields are updated and the course selections are replaced atomically.
 
 **Request Body:**
 ```json
@@ -92,9 +95,18 @@ Update current user's profile.
   "department": "Computer Science",
   "linkedin_url": "https://linkedin.com/in/johndoe",
   "github_url": "https://github.com/johndoe",
-  "graduation_year": 2025
+  "graduation_year": 2025,
+  "courseIds": ["course-uuid"],
+  "weeklyAvailability": [
+    { "dayOfWeek": 1, "startTime": "09:00", "endTime": "11:30" },
+    { "dayOfWeek": 3, "startTime": "13:00", "endTime": "15:00" }
+  ]
 }
 ```
+
+`dayOfWeek` uses 0 for Sunday through 6 for Saturday. Times use 24-hour `HH:MM` format, and each end time must follow its start time. Missing or invalid courses or availability return `400 Bad Request`.
+
+The response returns the saved profile, its `weekly_availability`, and the selected catalog course records.
 
 #### POST /profile/skills
 Add skill to profile.
@@ -111,7 +123,12 @@ Add skill to profile.
 Remove skill from profile.
 
 #### POST /profile/courses
-Add course to profile.
+Attach an existing catalog course by ID. The course must already exist.
+
+**Request Body:**
+```json
+{ "courseId": "course-uuid" }
+```
 
 #### POST /profile/interests
 Add interest to profile.

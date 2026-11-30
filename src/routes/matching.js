@@ -11,12 +11,21 @@ router.get('/suggestions', authenticateToken, async (req, res, next) => {
     const userId = req.user.id;
     const limit = parseInt(req.query.limit) || 10;
 
-    const courseCount = await pool.query(
-      'SELECT COUNT(*) AS count FROM user_courses WHERE user_id = $1',
+    const profileReadiness = await pool.query(
+      `SELECT COUNT(uc.course_id) AS course_count,
+              COALESCE(jsonb_array_length(p.weekly_availability), 0) AS availability_count
+       FROM profiles p
+       LEFT JOIN user_courses uc ON uc.user_id = p.user_id
+       WHERE p.user_id = $1
+       GROUP BY p.user_id, p.weekly_availability`,
       [userId]
     );
 
-    if (parseInt(courseCount.rows[0].count, 10) === 0) {
+    if (
+      profileReadiness.rows.length === 0 ||
+      parseInt(profileReadiness.rows[0].course_count, 10) === 0 ||
+      parseInt(profileReadiness.rows[0].availability_count, 10) === 0
+    ) {
       return res.status(400).json({
         error: 'Your profile is incomplete. Please add your courses and weekly availability to generate matches.',
       });

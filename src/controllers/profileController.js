@@ -1,6 +1,37 @@
 const pool = require('../config/database');
 
+function hasValidWeeklyAvailability(blocks) {
+  return Array.isArray(blocks) && blocks.length > 0 && blocks.every((block) => (
+    block &&
+    Number.isInteger(block.dayOfWeek) && block.dayOfWeek >= 0 && block.dayOfWeek <= 6 &&
+    typeof block.startTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.startTime) &&
+    typeof block.endTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.endTime) &&
+    block.startTime < block.endTime
+  ));
+}
+
 class ProfileController {
+  async getCourses(req, res, next) {
+    try {
+      const search = req.query.search?.trim();
+      const result = await pool.query(
+        `SELECT id, code, name, department, university
+         FROM courses
+         WHERE $1::text IS NULL
+            OR code ILIKE $1
+            OR name ILIKE $1
+            OR department ILIKE $1
+         ORDER BY code, name
+         LIMIT 100`,
+        [search ? `%${search}%` : null]
+      );
+
+      res.json({ courses: result.rows });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getProfile(req, res, next) {
     try {
       const { userId } = req.params;
@@ -42,23 +73,71 @@ class ProfileController {
   async updateProfile(req, res, next) {
     try {
       const userId = req.user.id;
-      const { name, bio, university, department, linkedin_url, github_url, graduation_year } = req.body;
-      
-      const result = await pool.query(
-        `UPDATE profiles 
-         SET name = COALESCE($1, name),
-             bio = COALESCE($2, bio),
-             university = COALESCE($3, university),
-             department = COALESCE($4, department),
-             linkedin_url = COALESCE($5, linkedin_url),
-             github_url = COALESCE($6, github_url),
-             graduation_year = COALESCE($7, graduation_year)
-         WHERE user_id = $8
-         RETURNING *`,
-        [name, bio, university, department, linkedin_url, github_url, graduation_year, userId]
-      );
-      
-      res.json({ profile: result.rows[0] });
+      const {
+        name, bio, university, department, linkedin_url, github_url,
+        graduation_year, courseIds, weeklyAvailability,
+      } = req.body;
+
+      if (!Array.isArray(courseIds) || courseIds.length === 0) {
+        return res.status(400).json({ error: 'At least one course is required' });
+      }
+      if (!hasValidWeeklyAvailability(weeklyAvailability)) {
+        return res.status(400).json({ error: 'At least one valid weekly availability block is required' });
+      }
+
+      const client = await pool.connect();
+
+      try {
+        await client.query('BEGIN');
+
+        const coursesResult = await client.query(
+          'SELECT id, code, name, department, university FROM courses WHERE id = ANY($1::uuid[]) ORDER BY code, name',
+          [courseIds]
+        );
+        if (coursesResult.rows.length !== new Set(courseIds).size) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'One or more selected courses do not exist' });
+        }
+
+        const result = await client.query(
+          `UPDATE profiles
+           SET name = COALESCE($1, name),
+               bio = COALESCE($2, bio),
+               university = COALESCE($3, university),
+               department = COALESCE($4, department),
+               linkedin_url = COALESCE($5, linkedin_url),
+               github_url = COALESCE($6, github_url),
+               graduation_year = COALESCE($7, graduation_year),
+               weekly_availability = $8::jsonb
+           WHERE user_id = $9
+           RETURNING *`,
+          [name, bio, university, department, linkedin_url, github_url,
+            graduation_year, JSON.stringify(weeklyAvailability), userId]
+        );
+
+        if (result.rows.length === 0) {
+          await client.query('ROLLBACK');
+          return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        await client.query('DELETE FROM user_courses WHERE user_id = $1', [userId]);
+        for (const courseId of courseIds) {
+          await client.query(
+            `INSERT INTO user_courses (user_id, course_id)
+             VALUES ($1, $2)
+             ON CONFLICT (user_id, course_id) DO NOTHING`,
+            [userId, courseId]
+          );
+        }
+
+        await client.query('COMMIT');
+        res.json({ profile: { ...result.rows[0], courses: coursesResult.rows } });
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
     } catch (error) {
       next(error);
     }
@@ -131,45 +210,24 @@ class ProfileController {
   async addCourse(req, res, next) {
     try {
       const userId = req.user.id;
-      const { courseCode, courseName, department, university, semester, year } = req.body;
-      
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        
-        // Get or create course
-        let courseResult = await client.query(
-          'SELECT id FROM courses WHERE code = $1 AND university = $2',
-          [courseCode, university]
-        );
-        
-        let courseId;
-        if (courseResult.rows.length === 0) {
-          const newCourse = await client.query(
-            'INSERT INTO courses (code, name, department, university) VALUES ($1, $2, $3, $4) RETURNING id',
-            [courseCode, courseName, department, university]
-          );
-          courseId = newCourse.rows[0].id;
-        } else {
-          courseId = courseResult.rows[0].id;
+      const { courseId } = req.body;
+
+      const result = await pool.query(
+        `INSERT INTO user_courses (user_id, course_id)
+         SELECT $1, id FROM courses WHERE id = $2
+         ON CONFLICT (user_id, course_id) DO NOTHING
+         RETURNING course_id`,
+        [userId, courseId]
+      );
+
+      if (result.rows.length === 0) {
+        const courseExists = await pool.query('SELECT 1 FROM courses WHERE id = $1', [courseId]);
+        if (courseExists.rows.length === 0) {
+          return res.status(404).json({ error: 'Course not found' });
         }
-        
-        // Add course to user
-        await pool.query(
-          `INSERT INTO user_courses (user_id, course_id, semester, year)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (user_id, course_id) DO NOTHING`,
-          [userId, courseId, semester, year]
-        );
-        
-        await client.query('COMMIT');
-        res.json({ message: 'Course added successfully' });
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
       }
+
+      res.json({ message: 'Course added successfully' });
     } catch (error) {
       next(error);
     }
