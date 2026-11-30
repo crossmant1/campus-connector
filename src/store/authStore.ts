@@ -47,7 +47,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await api.post('/auth/register', { email, password, name, university });
     } catch (error: any) {
-      throw new Error(error.response?.data?.error || 'Registration failed');
+      const data = error.response?.data;
+      const detail = data?.details?.[0]?.msg;
+      throw new Error(detail || data?.error || 'Registration failed');
     }
   },
 

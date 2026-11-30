@@ -51,7 +51,9 @@ npm run dev
 - Admin: `admin@campusconnect.com` / `Admin123!`
 - Student: `alice@university.edu` / `Student123!`
 
-New registrations stay unverified until SMTP is configured. To verify a user:
+With `TESTING_MODE=true` and `NEXT_PUBLIC_TESTING_MODE=true` (the `.env.example` default), any email can register and log in immediately. Turn both off in production so `@udayton.edu` and email verification are required.
+
+When testing mode is off, new registrations stay unverified until SMTP is configured. To verify a user:
 
 ```bash
 docker compose exec postgres psql -U campusconnect -d campusconnect \
