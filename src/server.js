@@ -19,6 +19,7 @@ const messageRoutes = require('./routes/messages');
 const notificationRoutes = require('./routes/notifications');
 const matchingRoutes = require('./routes/matching');
 const adminRoutes = require('./routes/admin');
+const courseRoutes = require('./routes/courses');
 
 const app = express();
 const server = http.createServer(app);
@@ -51,6 +52,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/matching', matchingRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/courses', courseRoutes);
 
 // Error handler
 app.use(errorHandler);

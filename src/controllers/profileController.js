@@ -131,45 +131,30 @@ class ProfileController {
   async addCourse(req, res, next) {
     try {
       const userId = req.user.id;
-      const { courseCode, courseName, department, university, semester, year } = req.body;
-      
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        
-        // Get or create course
-        let courseResult = await client.query(
-          'SELECT id FROM courses WHERE code = $1 AND university = $2',
-          [courseCode, university]
-        );
-        
-        let courseId;
-        if (courseResult.rows.length === 0) {
-          const newCourse = await client.query(
-            'INSERT INTO courses (code, name, department, university) VALUES ($1, $2, $3, $4) RETURNING id',
-            [courseCode, courseName, department, university]
-          );
-          courseId = newCourse.rows[0].id;
-        } else {
-          courseId = courseResult.rows[0].id;
-        }
-        
-        // Add course to user
-        await pool.query(
-          `INSERT INTO user_courses (user_id, course_id, semester, year)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (user_id, course_id) DO NOTHING`,
-          [userId, courseId, semester, year]
-        );
-        
-        await client.query('COMMIT');
-        res.json({ message: 'Course added successfully' });
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
+      const { courseId, semester, year } = req.body;
+
+      const courseResult = await pool.query(
+        'SELECT id FROM courses WHERE id = $1',
+        [courseId]
+      );
+
+      if (courseResult.rows.length === 0) {
+        return res.status(404).json({ error: 'Course not found' });
       }
+
+      const inserted = await pool.query(
+        `INSERT INTO user_courses (user_id, course_id, semester, year)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (user_id, course_id) DO NOTHING
+         RETURNING user_id`,
+        [userId, courseId, semester || null, year || null]
+      );
+
+      if (inserted.rows.length === 0) {
+        return res.status(409).json({ error: 'This course is already on your profile.' });
+      }
+
+      res.json({ message: 'Course added successfully' });
     } catch (error) {
       next(error);
     }
