@@ -11,7 +11,18 @@ async function runMigrations() {
     const schemaPath = path.join(__dirname, 'schema.sql');
     const schema = fs.readFileSync(schemaPath, 'utf8');
 
-    await pool.query(schema);
+    const existing = await pool.query(`SELECT to_regclass('public.courses') AS courses`);
+    if (!existing.rows[0].courses) {
+      await pool.query(schema);
+    }
+
+    await pool.query(`
+      ALTER TABLE courses
+        ADD COLUMN IF NOT EXISTS credits VARCHAR(20),
+        ADD COLUMN IF NOT EXISTS description TEXT,
+        ADD COLUMN IF NOT EXISTS prerequisites TEXT,
+        ADD COLUMN IF NOT EXISTS catalog_year VARCHAR(20)
+    `);
 
     logger.info('Database migrations completed successfully');
     process.exit(0);
