@@ -52,12 +52,14 @@ describe('Profile controller', () => {
     });
 
     test('saves availability and replaces course selections in one transaction', async () => {
+      const keptCourse = { ...selectedCourse, semester: 'Fall', year: 2026 };
       const client = createClient(jest.fn()
         .mockResolvedValueOnce({ rows: [] }) // BEGIN
-        .mockResolvedValueOnce({ rows: [selectedCourse] }) // course validation
+        .mockResolvedValueOnce({ rows: [{ id: courseId }] }) // course validation
         .mockResolvedValueOnce({ rows: [profile] }) // profile update
         .mockResolvedValueOnce({ rows: [] }) // remove old course selections
         .mockResolvedValueOnce({ rows: [] }) // attach selected course
+        .mockResolvedValueOnce({ rows: [keptCourse] }) // saved enrollments
         .mockResolvedValueOnce({ rows: [] })); // COMMIT
       const res = createResponse();
 
@@ -67,7 +69,13 @@ describe('Profile controller', () => {
       }, res, jest.fn());
 
       expect(res.status).not.toHaveBeenCalled();
-      expect(res.json).toHaveBeenCalledWith({ profile: { ...profile, courses: [selectedCourse] } });
+      expect(res.json).toHaveBeenCalledWith({
+        profile: { ...profile, courses: [expect.objectContaining({ semester: 'Fall', year: 2026 })] },
+      });
+      expect(client.query).toHaveBeenCalledWith(
+        expect.stringContaining('uc.semester, uc.year'),
+        [userId, [courseId]]
+      );
       expect(client.query).toHaveBeenNthCalledWith(2,
         expect.stringContaining('FROM courses WHERE id = ANY($1::uuid[])'), [[courseId]]);
       expect(client.query).toHaveBeenNthCalledWith(3,
@@ -105,6 +113,23 @@ describe('Profile controller', () => {
       expect(client.query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE profiles'), expect.anything());
       expect(client.release).toHaveBeenCalled();
     });
+  });
+
+  test('getProfile reads semester and year from the enrollment', async () => {
+    const loaded = {
+      ...profile,
+      courses: [{ ...selectedCourse, semester: 'Fall', year: 2026 }],
+    };
+    pool.query.mockResolvedValueOnce({ rows: [loaded] });
+    const res = createResponse();
+
+    await profileController.getProfile({ params: { userId } }, res, jest.fn());
+
+    expect(res.json).toHaveBeenCalledWith({ profile: loaded });
+    const sql = pool.query.mock.calls[0][0];
+    expect(sql).toContain("'semester', uc.semester");
+    expect(sql).toContain("'year', uc.year");
+    expect(pool.query).toHaveBeenCalledWith(expect.any(String), [userId]);
   });
 
   test('lists catalog courses by optional search term', async () => {

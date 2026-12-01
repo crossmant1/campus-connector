@@ -78,7 +78,7 @@ Get current user information (requires authentication).
 ## Profile Endpoints
 
 #### GET /profile/:userId
-Get user profile by ID.
+Get user profile by ID. Each selected course includes the catalog fields plus the stored `semester` and `year`.
 
 #### GET /profile/courses?search=<term>
 List up to 100 existing catalog courses, optionally searching the code, name, or department. Each course includes credits, description, prerequisites, and catalog year. Course records are not created through profile endpoints.
@@ -106,7 +106,7 @@ Save the current user's profile. A save must include at least one existing cours
 
 `dayOfWeek` uses 0 for Sunday through 6 for Saturday. Times use 24-hour `HH:MM` format, and each end time must follow its start time. Missing or invalid courses or availability return `400 Bad Request`.
 
-The response returns the saved profile, its `weekly_availability`, and the selected catalog course records. Courses that remain in `courseIds` keep their stored semester and year. Courses left off the list are removed. Newly added ids are stored with no semester or year until `POST /profile/courses` sets them.
+The response returns the saved profile, its `weekly_availability`, and the selected courses. Each course includes the catalog fields plus `semester` and `year`. Courses that remain in `courseIds` keep their stored semester and year. Courses left off the list are removed. Newly added ids come back with a null semester and year until `POST /profile/courses` sets them.
 
 #### POST /profile/skills
 Add skill to profile.

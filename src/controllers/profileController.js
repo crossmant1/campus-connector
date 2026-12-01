@@ -47,7 +47,8 @@ class ProfileController {
                   'id', c.id, 'code', c.code, 'name', c.name,
                   'credits', c.credits, 'description', c.description,
                   'prerequisites', c.prerequisites, 'department', c.department,
-                  'university', c.university, 'catalogYear', c.catalog_year
+                  'university', c.university, 'catalogYear', c.catalog_year,
+                  'semester', uc.semester, 'year', uc.year
                 )) FILTER (WHERE c.id IS NOT NULL), '[]') as courses,
                 COALESCE(json_agg(DISTINCT jsonb_build_object(
                   'id', i.id, 'name', i.name
@@ -96,9 +97,7 @@ class ProfileController {
         await client.query('BEGIN');
 
         const coursesResult = await client.query(
-          `SELECT id, code, name, credits, description, prerequisites,
-                  department, university, catalog_year AS "catalogYear"
-           FROM courses WHERE id = ANY($1::uuid[]) ORDER BY code, name`,
+          'SELECT id FROM courses WHERE id = ANY($1::uuid[])',
           [courseIds]
         );
         if (coursesResult.rows.length !== new Set(courseIds).size) {
@@ -141,8 +140,19 @@ class ProfileController {
           );
         }
 
+        const savedCourses = await client.query(
+          `SELECT c.id, c.code, c.name, c.credits, c.description, c.prerequisites,
+                  c.department, c.university, c.catalog_year AS "catalogYear",
+                  uc.semester, uc.year
+           FROM user_courses uc
+           JOIN courses c ON c.id = uc.course_id
+           WHERE uc.user_id = $1 AND uc.course_id = ANY($2::uuid[])
+           ORDER BY c.code, c.name`,
+          [userId, courseIds]
+        );
+
         await client.query('COMMIT');
-        res.json({ profile: { ...result.rows[0], courses: coursesResult.rows } });
+        res.json({ profile: { ...result.rows[0], courses: savedCourses.rows } });
       } catch (error) {
         await client.query('ROLLBACK');
         throw error;
