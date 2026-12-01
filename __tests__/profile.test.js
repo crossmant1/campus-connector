@@ -74,8 +74,15 @@ describe('Profile controller', () => {
         expect.stringContaining('weekly_availability = $8::jsonb'),
         ['Test Student', undefined, undefined, undefined, undefined, undefined, undefined,
           JSON.stringify(availability), userId]);
-      expect(client.query).toHaveBeenCalledWith('DELETE FROM user_courses WHERE user_id = $1', [userId]);
-      expect(client.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO user_courses'), [userId, courseId]);
+      expect(client.query).toHaveBeenCalledWith(
+        expect.stringContaining('NOT (course_id = ANY($2::uuid[]))'),
+        [userId, [courseId]]
+      );
+      expect(client.query).toHaveBeenCalledWith(
+        expect.stringContaining('ON CONFLICT (user_id, course_id) DO NOTHING'),
+        [userId, courseId]
+      );
+      expect(client.query).not.toHaveBeenCalledWith('DELETE FROM user_courses WHERE user_id = $1', [userId]);
       expect(client.query).toHaveBeenCalledWith('COMMIT');
       expect(client.release).toHaveBeenCalled();
     });
@@ -112,14 +119,33 @@ describe('Profile controller', () => {
   });
 
   test('attaches an existing course by catalog ID and does not create course records', async () => {
-    pool.query.mockResolvedValueOnce({ rows: [{ course_id: courseId }] });
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ id: courseId }] })
+      .mockResolvedValueOnce({ rows: [{ user_id: userId }] });
+    const res = createResponse();
+
+    await profileController.addCourse({
+      user: { id: userId },
+      body: { courseId, semester: 'Fall', year: 2026 },
+    }, res, jest.fn());
+
+    expect(res.json).toHaveBeenCalledWith({ message: 'Course added successfully' });
+    expect(pool.query.mock.calls[0][0]).toContain('SELECT id FROM courses WHERE id = $1');
+    expect(pool.query.mock.calls[1][0]).toContain('INSERT INTO user_courses');
+    expect(pool.query.mock.calls[1][0]).toContain('semester, year');
+    expect(pool.query.mock.calls[1][1]).toEqual([userId, courseId, 'Fall', 2026]);
+    expect(pool.query.mock.calls[1][0]).not.toContain('INSERT INTO courses');
+  });
+
+  test('rejects a course the student already has', async () => {
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ id: courseId }] })
+      .mockResolvedValueOnce({ rows: [] });
     const res = createResponse();
 
     await profileController.addCourse({ user: { id: userId }, body: { courseId } }, res, jest.fn());
 
-    expect(res.json).toHaveBeenCalledWith({ message: 'Course added successfully' });
-    expect(pool.query.mock.calls[0][0]).toContain('INSERT INTO user_courses');
-    expect(pool.query.mock.calls[0][0]).toContain('FROM courses WHERE id = $2');
-    expect(pool.query.mock.calls[0][0]).not.toContain('INSERT INTO courses');
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({ error: 'This course is already on your profile.' });
   });
 });

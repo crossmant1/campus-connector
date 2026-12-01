@@ -13,9 +13,11 @@ function hasValidWeeklyAvailability(blocks) {
 class ProfileController {
   async getCourses(req, res, next) {
     try {
-      const search = req.query.search?.trim();
+      const rawSearch = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+      const search = rawSearch.replace(/[%_]/g, '');
       const result = await pool.query(
-        `SELECT id, code, name, department, university
+        `SELECT id, code, name, credits, description, prerequisites,
+                department, university, catalog_year AS "catalogYear"
          FROM courses
          WHERE $1::text IS NULL
             OR code ILIKE $1
@@ -42,7 +44,10 @@ class ProfileController {
                   'id', s.id, 'name', s.name, 'proficiency', us.proficiency_level
                 )) FILTER (WHERE s.id IS NOT NULL), '[]') as skills,
                 COALESCE(json_agg(DISTINCT jsonb_build_object(
-                  'id', c.id, 'code', c.code, 'name', c.name
+                  'id', c.id, 'code', c.code, 'name', c.name,
+                  'credits', c.credits, 'description', c.description,
+                  'prerequisites', c.prerequisites, 'department', c.department,
+                  'university', c.university, 'catalogYear', c.catalog_year
                 )) FILTER (WHERE c.id IS NOT NULL), '[]') as courses,
                 COALESCE(json_agg(DISTINCT jsonb_build_object(
                   'id', i.id, 'name', i.name
@@ -91,7 +96,9 @@ class ProfileController {
         await client.query('BEGIN');
 
         const coursesResult = await client.query(
-          'SELECT id, code, name, department, university FROM courses WHERE id = ANY($1::uuid[]) ORDER BY code, name',
+          `SELECT id, code, name, credits, description, prerequisites,
+                  department, university, catalog_year AS "catalogYear"
+           FROM courses WHERE id = ANY($1::uuid[]) ORDER BY code, name`,
           [courseIds]
         );
         if (coursesResult.rows.length !== new Set(courseIds).size) {
@@ -120,7 +127,11 @@ class ProfileController {
           return res.status(404).json({ error: 'Profile not found' });
         }
 
-        await client.query('DELETE FROM user_courses WHERE user_id = $1', [userId]);
+        await client.query(
+          `DELETE FROM user_courses
+           WHERE user_id = $1 AND NOT (course_id = ANY($2::uuid[]))`,
+          [userId, courseIds]
+        );
         for (const courseId of courseIds) {
           await client.query(
             `INSERT INTO user_courses (user_id, course_id)

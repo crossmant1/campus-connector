@@ -81,7 +81,7 @@ Get current user information (requires authentication).
 Get user profile by ID.
 
 #### GET /profile/courses?search=<term>
-List up to 100 existing catalog courses, optionally searching the code, name, or department. Course records are not created through profile endpoints.
+List up to 100 existing catalog courses, optionally searching the code, name, or department. Each course includes credits, description, prerequisites, and catalog year. Course records are not created through profile endpoints.
 
 #### PUT /profile
 Save the current user's profile. A save must include at least one existing course ID and one weekly availability block. The profile fields are updated and the course selections are replaced atomically.
@@ -106,7 +106,7 @@ Save the current user's profile. A save must include at least one existing cours
 
 `dayOfWeek` uses 0 for Sunday through 6 for Saturday. Times use 24-hour `HH:MM` format, and each end time must follow its start time. Missing or invalid courses or availability return `400 Bad Request`.
 
-The response returns the saved profile, its `weekly_availability`, and the selected catalog course records.
+The response returns the saved profile, its `weekly_availability`, and the selected catalog course records. Courses that remain in `courseIds` keep their stored semester and year. Courses left off the list are removed. Newly added ids are stored with no semester or year until `POST /profile/courses` sets them.
 
 #### POST /profile/skills
 Add skill to profile.
@@ -123,12 +123,18 @@ Add skill to profile.
 Remove skill from profile.
 
 #### POST /profile/courses
-Attach an existing catalog course by ID. The course must already exist.
+Attach an existing catalog course by ID. The course must already exist. An unknown id returns 404. Adding a course the student already has returns 409 and does not change the stored semester or year.
 
 **Request Body:**
 ```json
-{ "courseId": "course-uuid" }
+{
+  "courseId": "course-uuid",
+  "semester": "Fall",
+  "year": 2026
+}
 ```
+
+`semester` is optional and at most 50 characters. `year` is optional.
 
 #### POST /profile/interests
 Add interest to profile.
