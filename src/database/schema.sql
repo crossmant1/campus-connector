@@ -35,6 +35,11 @@ CREATE TABLE profiles (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Store each user's recurring weekly availability as JSON objects with
+-- dayOfWeek (0 = Sunday through 6 = Saturday), startTime, and endTime.
+ALTER TABLE profiles
+    ADD COLUMN IF NOT EXISTS weekly_availability JSONB NOT NULL DEFAULT '[]'::jsonb;
+
 -- Skills table
 CREATE TABLE skills (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

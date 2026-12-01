@@ -1,6 +1,39 @@
 const pool = require('../config/database');
 
+function hasValidWeeklyAvailability(blocks) {
+  return Array.isArray(blocks) && blocks.length > 0 && blocks.every((block) => (
+    block &&
+    Number.isInteger(block.dayOfWeek) && block.dayOfWeek >= 0 && block.dayOfWeek <= 6 &&
+    typeof block.startTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.startTime) &&
+    typeof block.endTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(block.endTime) &&
+    block.startTime < block.endTime
+  ));
+}
+
 class ProfileController {
+  async getCourses(req, res, next) {
+    try {
+      const rawSearch = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+      const search = rawSearch.replace(/[%_]/g, '');
+      const result = await pool.query(
+        `SELECT id, code, name, credits, description, prerequisites,
+                department, university, catalog_year AS "catalogYear"
+         FROM courses
+         WHERE $1::text IS NULL
+            OR code ILIKE $1
+            OR name ILIKE $1
+            OR department ILIKE $1
+         ORDER BY code, name
+         LIMIT 100`,
+        [search ? `%${search}%` : null]
+      );
+
+      res.json({ courses: result.rows });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getProfile(req, res, next) {
     try {
       const { userId } = req.params;
@@ -11,7 +44,11 @@ class ProfileController {
                   'id', s.id, 'name', s.name, 'proficiency', us.proficiency_level
                 )) FILTER (WHERE s.id IS NOT NULL), '[]') as skills,
                 COALESCE(json_agg(DISTINCT jsonb_build_object(
-                  'id', c.id, 'code', c.code, 'name', c.name
+                  'id', c.id, 'code', c.code, 'name', c.name,
+                  'credits', c.credits, 'description', c.description,
+                  'prerequisites', c.prerequisites, 'department', c.department,
+                  'university', c.university, 'catalogYear', c.catalog_year,
+                  'semester', uc.semester, 'year', uc.year
                 )) FILTER (WHERE c.id IS NOT NULL), '[]') as courses,
                 COALESCE(json_agg(DISTINCT jsonb_build_object(
                   'id', i.id, 'name', i.name
@@ -42,23 +79,86 @@ class ProfileController {
   async updateProfile(req, res, next) {
     try {
       const userId = req.user.id;
-      const { name, bio, university, department, linkedin_url, github_url, graduation_year } = req.body;
-      
-      const result = await pool.query(
-        `UPDATE profiles 
-         SET name = COALESCE($1, name),
-             bio = COALESCE($2, bio),
-             university = COALESCE($3, university),
-             department = COALESCE($4, department),
-             linkedin_url = COALESCE($5, linkedin_url),
-             github_url = COALESCE($6, github_url),
-             graduation_year = COALESCE($7, graduation_year)
-         WHERE user_id = $8
-         RETURNING *`,
-        [name, bio, university, department, linkedin_url, github_url, graduation_year, userId]
-      );
-      
-      res.json({ profile: result.rows[0] });
+      const {
+        name, bio, university, department, linkedin_url, github_url,
+        graduation_year, courseIds, weeklyAvailability,
+      } = req.body;
+
+      if (!Array.isArray(courseIds) || courseIds.length === 0) {
+        return res.status(400).json({ error: 'At least one course is required' });
+      }
+      if (!hasValidWeeklyAvailability(weeklyAvailability)) {
+        return res.status(400).json({ error: 'At least one valid weekly availability block is required' });
+      }
+
+      const client = await pool.connect();
+
+      try {
+        await client.query('BEGIN');
+
+        const coursesResult = await client.query(
+          'SELECT id FROM courses WHERE id = ANY($1::uuid[])',
+          [courseIds]
+        );
+        if (coursesResult.rows.length !== new Set(courseIds).size) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'One or more selected courses do not exist' });
+        }
+
+        const result = await client.query(
+          `UPDATE profiles
+           SET name = COALESCE($1, name),
+               bio = COALESCE($2, bio),
+               university = COALESCE($3, university),
+               department = COALESCE($4, department),
+               linkedin_url = COALESCE($5, linkedin_url),
+               github_url = COALESCE($6, github_url),
+               graduation_year = COALESCE($7, graduation_year),
+               weekly_availability = $8::jsonb
+           WHERE user_id = $9
+           RETURNING *`,
+          [name, bio, university, department, linkedin_url, github_url,
+            graduation_year, JSON.stringify(weeklyAvailability), userId]
+        );
+
+        if (result.rows.length === 0) {
+          await client.query('ROLLBACK');
+          return res.status(404).json({ error: 'Profile not found' });
+        }
+
+        await client.query(
+          `DELETE FROM user_courses
+           WHERE user_id = $1 AND NOT (course_id = ANY($2::uuid[]))`,
+          [userId, courseIds]
+        );
+        for (const courseId of courseIds) {
+          await client.query(
+            `INSERT INTO user_courses (user_id, course_id)
+             VALUES ($1, $2)
+             ON CONFLICT (user_id, course_id) DO NOTHING`,
+            [userId, courseId]
+          );
+        }
+
+        const savedCourses = await client.query(
+          `SELECT c.id, c.code, c.name, c.credits, c.description, c.prerequisites,
+                  c.department, c.university, c.catalog_year AS "catalogYear",
+                  uc.semester, uc.year
+           FROM user_courses uc
+           JOIN courses c ON c.id = uc.course_id
+           WHERE uc.user_id = $1 AND uc.course_id = ANY($2::uuid[])
+           ORDER BY c.code, c.name`,
+          [userId, courseIds]
+        );
+
+        await client.query('COMMIT');
+        res.json({ profile: { ...result.rows[0], courses: savedCourses.rows } });
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
     } catch (error) {
       next(error);
     }

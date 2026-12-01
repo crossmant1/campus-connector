@@ -39,7 +39,7 @@ describe('Matching Routes', () => {
       const suggestions = [{ id: 'student-2' }];
 
       pool.query.mockResolvedValueOnce({
-        rows: [{ count: '2' }],
+        rows: [{ course_count: '2', availability_count: '1' }],
       });
 
       matchingService.getSuggestedConnections.mockResolvedValueOnce(
@@ -58,7 +58,7 @@ describe('Matching Routes', () => {
 
     test('uses the requested limit', async () => {
       pool.query.mockResolvedValueOnce({
-        rows: [{ count: '2' }],
+        rows: [{ course_count: '2', availability_count: '1' }],
       });
 
       matchingService.getSuggestedConnections.mockResolvedValueOnce([]);
@@ -73,13 +73,25 @@ describe('Matching Routes', () => {
 
     test('rejects users without courses', async () => {
       pool.query.mockResolvedValueOnce({
-        rows: [{ count: '0' }],
+        rows: [{ course_count: '0', availability_count: '1' }],
       });
 
       const response = await request(app).get('/suggestions');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toContain('profile is incomplete');
+      expect(matchingService.getSuggestedConnections).not.toHaveBeenCalled();
+    });
+
+    test('rejects users without weekly availability', async () => {
+      pool.query.mockResolvedValueOnce({
+        rows: [{ course_count: '2', availability_count: '0' }],
+      });
+
+      const response = await request(app).get('/suggestions');
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toContain('weekly availability');
       expect(matchingService.getSuggestedConnections).not.toHaveBeenCalled();
     });
 
