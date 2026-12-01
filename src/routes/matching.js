@@ -13,7 +13,11 @@ router.get('/suggestions', authenticateToken, async (req, res, next) => {
 
     const profileReadiness = await pool.query(
       `SELECT COUNT(uc.course_id) AS course_count,
-              COALESCE(jsonb_array_length(p.weekly_availability), 0) AS availability_count
+              CASE
+                WHEN jsonb_typeof(p.weekly_availability) = 'array'
+                  THEN jsonb_array_length(p.weekly_availability)
+                ELSE 0
+              END AS availability_count
        FROM profiles p
        LEFT JOIN user_courses uc ON uc.user_id = p.user_id
        WHERE p.user_id = $1
