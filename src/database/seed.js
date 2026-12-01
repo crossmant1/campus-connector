@@ -2,6 +2,7 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const logger = require('../utils/logger');
+const catalog = require('./data/cps-courses.json');
 
 async function seedDatabase() {
   const client = await pool.connect();
@@ -86,35 +87,46 @@ async function seedDatabase() {
       }
     }
 
-    // Create sample courses
-    const courses = [
-      { code: 'CS101', name: 'Introduction to Programming', dept: 'Computer Science' },
-      { code: 'CS201', name: 'Data Structures', dept: 'Computer Science' },
-      { code: 'CS301', name: 'Algorithms', dept: 'Computer Science' },
-      { code: 'ENG101', name: 'Engineering Fundamentals', dept: 'Engineering' },
-      { code: 'BUS101', name: 'Business Management', dept: 'Business' },
-    ];
+    const courseIdsByCode = {};
 
-    const courseIds = [];
-    for (const course of courses) {
+    for (const course of catalog) {
       const result = await client.query(
-        `INSERT INTO courses (code, name, department, university)
-         VALUES ($1, $2, $3, 'CampusConnect University')
+        `INSERT INTO courses (
+           code, name, department, university, credits, description, prerequisites, catalog_year
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (code, university) DO UPDATE SET
+           name = EXCLUDED.name,
+           department = EXCLUDED.department,
+           credits = EXCLUDED.credits,
+           description = EXCLUDED.description,
+           prerequisites = EXCLUDED.prerequisites,
+           catalog_year = EXCLUDED.catalog_year
          RETURNING id`,
-        [course.code, course.name, course.dept]
+        [
+          course.code,
+          course.name,
+          course.department,
+          course.university,
+          course.credits,
+          course.description,
+          course.prerequisites,
+          course.catalogYear,
+        ]
       );
-      courseIds.push(result.rows[0].id);
+      courseIdsByCode[course.code] = result.rows[0].id;
     }
 
-    // Assign courses to students
-    for (const studentId of studentIds) {
-      const numCourses = Math.floor(Math.random() * 3) + 2;
-      const selectedCourses = courseIds.sort(() => 0.5 - Math.random()).slice(0, numCourses);
-      
-      for (const courseId of selectedCourses) {
+    const sharedCodes = ['CSCI 150', 'CSCI 151', 'CSCI 350'];
+    for (let i = 0; i < students.length; i++) {
+      if (students[i].dept !== 'Computer Science') {
+        continue;
+      }
+
+      for (const code of sharedCodes) {
         await client.query(
           'INSERT INTO user_courses (user_id, course_id, semester, year) VALUES ($1, $2, $3, $4)',
-          [studentId, courseId, 'Fall', 2024]
+          [studentIds[i], courseIdsByCode[code], 'Fall', 2024]
         );
       }
     }
@@ -153,9 +165,9 @@ async function seedDatabase() {
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
       [
-        'CS201 Study Group',
+        'CSCI 350 Study Group',
         'Weekly study sessions for Data Structures',
-        courseIds[1],
+        courseIdsByCode['CSCI 350'],
         studentIds[0],
         'Tuesdays 6PM'
       ]

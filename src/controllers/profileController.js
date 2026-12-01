@@ -210,21 +210,27 @@ class ProfileController {
   async addCourse(req, res, next) {
     try {
       const userId = req.user.id;
-      const { courseId } = req.body;
+      const { courseId, semester, year } = req.body;
 
-      const result = await pool.query(
-        `INSERT INTO user_courses (user_id, course_id)
-         SELECT $1, id FROM courses WHERE id = $2
-         ON CONFLICT (user_id, course_id) DO NOTHING
-         RETURNING course_id`,
-        [userId, courseId]
+      const courseResult = await pool.query(
+        'SELECT id FROM courses WHERE id = $1',
+        [courseId]
       );
 
-      if (result.rows.length === 0) {
-        const courseExists = await pool.query('SELECT 1 FROM courses WHERE id = $1', [courseId]);
-        if (courseExists.rows.length === 0) {
-          return res.status(404).json({ error: 'Course not found' });
-        }
+      if (courseResult.rows.length === 0) {
+        return res.status(404).json({ error: 'Course not found' });
+      }
+
+      const inserted = await pool.query(
+        `INSERT INTO user_courses (user_id, course_id, semester, year)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (user_id, course_id) DO NOTHING
+         RETURNING user_id`,
+        [userId, courseId, semester || null, year || null]
+      );
+
+      if (inserted.rows.length === 0) {
+        return res.status(409).json({ error: 'This course is already on your profile.' });
       }
 
       res.json({ message: 'Course added successfully' });

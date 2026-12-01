@@ -71,6 +71,10 @@ Available courses in the system.
 | name | VARCHAR(255) | Course name |
 | department | VARCHAR(255) | Department |
 | university | VARCHAR(255) | University |
+| credits | VARCHAR(20) | Credit hours, including ranges such as 1-4 |
+| description | TEXT | Bulletin description |
+| prerequisites | TEXT | Bulletin prerequisites |
+| catalog_year | VARCHAR(20) | Bulletin year, such as 2026-2027 |
 
 ### user_courses
 Junction table for user enrolled courses.

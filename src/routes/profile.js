@@ -59,6 +59,8 @@ router.post(
   authenticateToken,
   [
     body('courseId').isUUID(),
+    body('semester').optional().trim().isLength({ max: 50 }),
+    body('year').optional().isInt({ min: 2000, max: 2100 }),
     validate,
   ],
   profileController.addCourse

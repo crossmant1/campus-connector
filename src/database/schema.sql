@@ -64,6 +64,10 @@ CREATE TABLE courses (
     name VARCHAR(255) NOT NULL,
     department VARCHAR(255),
     university VARCHAR(255),
+    credits VARCHAR(20),
+    description TEXT,
+    prerequisites TEXT,
+    catalog_year VARCHAR(20),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(code, university)
 );

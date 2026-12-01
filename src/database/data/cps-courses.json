@@ -1,0 +1,502 @@
+[
+  {
+    "code": "CPS 309",
+    "name": "Topics in Computer Science",
+    "credits": "1-4",
+    "description": "Lectures or laboratory work in areas of current interest. May be taken more than once. Does not count as upper level credit for majors/minors.",
+    "prerequisites": "",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CPS 430",
+    "name": "Database Management Systems",
+    "credits": "3",
+    "description": "Physical and logical organization of databases: the entity-relationship model; relational database model; the data definition and data manipulation language of a commercial database management system; integrity constraints; conceptual database design.",
+    "prerequisites": "CPS 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CPS 432",
+    "name": "Database Management Systems II",
+    "credits": "3",
+    "description": "Study of query execution and optimization, transaction management, concurrency control, recovery and security techniques. Advanced data models and emerging trends in database systems, like object oriented database systems, distributed database systems, the client-server architecture, multidatabase and heterogeneous systems. Other current database topics and emerging technologies will be discussed.",
+    "prerequisites": "CPS 430",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CPS 437",
+    "name": "System Architectures & Networking",
+    "credits": "3",
+    "description": "Issues and techniques used in the physical design of computer-based information systems. Basic operating systems, hardware architecture and networking prinicples. Intended for students majoring in MIS; not open to students majoring in CPS, CIS, or PCS.",
+    "prerequisites": "MIS 380, MIS 385",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CPS 497",
+    "name": "Internship",
+    "credits": "1-3",
+    "description": "Computer science work experience in an approved organization. Not open to students with CPS 496 credit. Credit does not apply to major requirements. Repeat to a maximum of three semester hours.",
+    "prerequisites": "Twelve semester hours of upper-level CPS courses with GPA of 3.0; total ninely semester hours and 2.75 GPA; permission of department in advance of the work",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CPS 498",
+    "name": "Problems in Computer Science",
+    "credits": "1-4",
+    "description": "Individual readings and research in a specialized area. (See CPS 499.) By arrangement. May be taken more than once for additional credit.",
+    "prerequisites": "Permission of department chairperson",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 149",
+    "name": "Creative Media Applications",
+    "credits": "4",
+    "description": "This is a multidisciplinary, project-driven learning process course that encourages students to develop problem-solving and teamwork skills while fostering creativity and logic. The goal is not only to provide students with some “programming maturity \" but also to engage them through working in small teams on existing projects related to their discipline and interests.",
+    "prerequisites": "",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 150",
+    "name": "Algorithms & Programming I",
+    "credits": "4",
+    "description": "Introduction to computers and programming using a high-level, structured language. Topics include problem solving, algorithms, programming constructs, data representation, stepwise refinement, and debugging.",
+    "prerequisites": "",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 151",
+    "name": "Algorithms & Programming II",
+    "credits": "4",
+    "description": "Algorithms and Programming II covers object-oriented design and development, data abstraction, exception handling, linked lists, stacks, queues, binary trees, and recursion using a high level, structured language.",
+    "prerequisites": "CSCI 150",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 242",
+    "name": "Web Application Development",
+    "credits": "3",
+    "description": "Web application development using the state-of-the-art environments such as markup languages, scripting languages, dynamic web pages, server side technologies, and database access.",
+    "prerequisites": "CSCI 151",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 249",
+    "name": "Programming and Data Structures in Python",
+    "credits": "3",
+    "description": "This course will introduce the core data structures of the Python programming language. We explore fundamental data structures, their design, implementation, and effective use in solving problems. Topics include data structures such as trees, search trees, queues, and graphs.",
+    "prerequisites": "CSCI 149",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 250",
+    "name": "Computer Organization and Architecture",
+    "credits": "3",
+    "description": "Machine and assembly language instructions, and writing assembly programs. Design of basic logic circuits needed in constructing a computer. Design of circuits for information encoding, arithmetic units, and transferring and storing information. Data path and control unit for a simple processor. Multiprocessing and alternative parallel systems.",
+    "prerequisites": "CSCI 151",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 310",
+    "name": "Systems Analysis",
+    "credits": "3",
+    "description": "Methodologies for developing software, software development life cycles, data flow approach for system development, data dictionary, process specification, input/output design, E-R diagrams, normalization, and introduction to object-oriented analysis.",
+    "prerequisites": "CSCI 151",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 312",
+    "name": "Systems Design",
+    "credits": "3",
+    "description": "Software design process; developing structured design (e.g., structure charts) from data flow approach using coupling, cohesion, and other design guidelines; fine-tuning object-oriented analysis model to design using design patterns, and implementation.",
+    "prerequisites": "CSCI 310",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 341",
+    "name": "Discrete Structures",
+    "credits": "3",
+    "description": "Propositional logic, Boolean algebra, predicate logic, logical deductions, proof techniques, sets, combinatorics, recurrences, functions, relations, discrete structures such as graphs, digraphs, and associated algorithms.",
+    "prerequisites": "CSCI 150",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 343",
+    "name": "Comparative Languages",
+    "credits": "3",
+    "description": "Language design issues, formal syntax specification, data types and storage methods, activation records and procedural object oriented, functional, and logic programming paradigms.",
+    "prerequisites": "CSCI 350 or CPS 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 349",
+    "name": "Data Science",
+    "credits": "3",
+    "description": "Design and implementation of systems for data analytics. Topic includes supervised/unsupervised machine learning, regression analysis, neural network, statistical analysis, and data visualization.",
+    "prerequisites": "CSCI 249",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 350",
+    "name": "Data Structures & Algorithms",
+    "credits": "3",
+    "description": "Dynamic nonlinear data structures including trees, binary trees, search trees, balanced search trees, priority queues, and graphs, with an emphasis on their implementation, uses, and associated algorithms. Analysis of the computational complexity of algorithms related to these structures.",
+    "prerequisites": "CSCI 151 or CPS 151",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 352",
+    "name": "Concepts and Implementation of Programming Languages",
+    "credits": "3",
+    "description": "Study of programming language concepts through the implementation of interpreters and assessment of the conceptual differences in the resulting languages. Concepts covered include syntax and semantics, regular and context-free grammars, parsing, binding, scope, parameter passing, lazy evaluation, types, currying, and continuations. A comparative survey of the imperative, functional, logical, and object-oriented paradigms of programming is presented.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 356",
+    "name": "Operating Systems: Modern Mobile Devices and Massive Concurrency",
+    "credits": "3",
+    "description": "Introduces the theoretical and practical concepts underlying an operating system's structure and operation. Topics include process and thread creation and management, scheduling, concurrent, multi-threaded programming and synchronization, deadlock, memory management, virtual memory, and computer security.",
+    "prerequisites": "(CSCI 250 or ECE 314) and CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 410",
+    "name": "User Interface Design and Development",
+    "credits": "3",
+    "description": "Addresses the practical problems of designing interfaces for modern software as well as other interactive media. Topics include interaction framework and styles, design principles, design models, new interactive technologies, usability testing and facets of interaction. Group activities and project work is an integral part of this course.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 415",
+    "name": "Software Testing and Security Analysis",
+    "credits": "3",
+    "description": "Detailed examination of the software testing and security analysis process. Topics include testing methodologies, code analysis techniques, and secure programing principles and practices.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 420",
+    "name": "Software Engineering",
+    "credits": "3",
+    "description": "Provides an overview of the software engineering discipline. Topics include software processes, requirements engineering, system modeling, architectural design, software testing, dependability and security, software reuse, distributed software engineering, project planning, quality management, configuration management, and process improvement.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 422",
+    "name": "Software Project Management",
+    "credits": "3",
+    "description": "Introduction to software project management. Topics include process models for software development, project planning techniques, estimation techniques, measuring and controlling work products and processes, managing project risk, teams and communication, and organizational issues.",
+    "prerequisites": "CSCI 310",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 430",
+    "name": "Database Management Systems",
+    "credits": "3",
+    "description": "Physical and logical organization of databases: the entity-relationship model; relational database model; the data definition and data manipulation language of a commercial database management system; integrity constraints; conceptual database design.",
+    "prerequisites": "CPS 350 or CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 433",
+    "name": "Cyber Forensics",
+    "credits": "3",
+    "description": "Preserving, recovering, and analyzing digital evidence found in physical and virtual worlds. Topics include data and information retrieval; computer/media forensic analysis, techniques, and tools; and basic criminal law concepts.",
+    "prerequisites": "CSCI 356",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 434",
+    "name": "Big Data and Cloud Computing",
+    "credits": "3",
+    "description": "Focuses on technologies to make intelligent decisions for scientific and business applications. Topics include semantic web, knowledge representation languages for expressing metadata, machine learning, data visualization, data integration, and predictive models.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 444",
+    "name": "UNIX/Linux Programming",
+    "credits": "3",
+    "description": "Prepares students for developing software in the UNIX/Linux environment using the C programming language. Topics include system libraries and system calls, shells, system structures and internals, interprocess communication (pipes and signals), network programming (client-server model and sockets), pattern matching and filters, shell programming, automatic program generation, and GUI programming.",
+    "prerequisites": "CSCI 356",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 449",
+    "name": "Cloud-based Intelligent Application Development",
+    "credits": "3",
+    "description": "State-of-art techniques in building intelligent applications on the cloud that can be applied in various domains.",
+    "prerequisites": "CSCI 249 or CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 450",
+    "name": "Design and Analysis of Algorithms",
+    "credits": "3",
+    "description": "Introduction to order notation and algorithm analysis. Emphasis will be on learning algorithm design techniques such as divide and conquer, greedy approach, and dynamic programming through exposition of classical algorithms from domains such as sorting, string matching, and graph algorithms. Hardness of problems and introduction to the complexity classes P, NP, and NP-complete. Topics also include impact of computing techniques to the improvement or welfare of society as a whole.",
+    "prerequisites": "CSCI 341, CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 455",
+    "name": "Computer Architecture and Design",
+    "credits": "3",
+    "description": "Provides a foundation for understanding and evaluating the design principles incorporated in modern computers. Topics include history and classification of computers, instruction-level, data-level, and thread-level parallelism.",
+    "prerequisites": "CSCI 250, CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 460",
+    "name": "Computer Graphics",
+    "credits": "3",
+    "description": "Introduction to primitives and interactive graphics software development. Topics include transforms, clipping, modeling, rendering, texture, animation, and ray tracing.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 465",
+    "name": "Interactive Media",
+    "credits": "3",
+    "description": "Provides an exposure to the capabilities of new digital tools to create new experiences. Topics include tools/techniques for collecting, analyzing, and visualizing 3D data; interactive audio/video using motion/light detectors; mobile interfaces; animation; smart rooms; and social networks.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 470",
+    "name": "Computer Networks and Security",
+    "credits": "3",
+    "description": "Computer Networks and Security focus on Internet protocols and secure protocols. Topics include the web, domain name systems, reliable data transfer, flow control, congestion control, routing, wireless networks, secure computing, Internet vulnerability and security.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 471",
+    "name": "Fundamentals of Cyber Security",
+    "credits": "3",
+    "description": "This course introduces the student to the theoretical basis of cyber security and provides practical experience in hardening a system against cyber attacks. The course explains the essential concepts of cyber security and applies those concepts to a modern networked operating system via course lectures and a project.",
+    "prerequisites": "CSCI 341",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 472",
+    "name": "Computer and Network Security",
+    "credits": "3",
+    "description": "Computer and Network Security covers information protection. Topics includes techniques for security in multi-user and distributed systems, principles of secure design, cryptography, authentication, access-control, intrusion detection and viruses, firewalls, wireless security, cracking WEP keys, and VPN security.",
+    "prerequisites": "CSCI 356",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 473",
+    "name": "Reverse Code Engineering",
+    "credits": "3",
+    "description": "Study theories on the application of cyber power to achieve certain objectives. Topics includes cyber policy, tracing strategy, targeting, cyber intelligence, measuring effects, and legal and ethical issues.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 474",
+    "name": "Software Security",
+    "credits": "3",
+    "description": "Introduction to the fundamental topics of software vulnerabilities and attacks together with the countermeasures to prevent the attacks. Covered concepts include vulnerability taxonomies such as CVE, race conditions, buffer overflows, privilege escalation attacks, input validation issues, trust relationships, web security, mobile security, and cutting-edge security research.",
+    "prerequisites": "CSCI 341 and CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 475",
+    "name": "Secure Application Development",
+    "credits": "3",
+    "description": "This course introduces secure programming principles and practices to develop robust, secure software systems that are free from vulnerabilities. Constructive secure programming techniques are integrated with modern application development technologies so that security can be built-in during the design phase in the development process to avoid potential software vulnerabilities and attacks.",
+    "prerequisites": "CSCI 341 and CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 477",
+    "name": "Honors Thesis",
+    "credits": "3",
+    "description": "First of two courses leading to the selection, design, investigation, and completion of an independent, original Honors Thesis project under the guidance of a faculty research advisor. Restricted to students in the University Honors Program with permission of the program director and department chairperson. Students pursuing an interdisciplinary thesis topic may register for three semester hours each in two separate disciplines in consultation with the department chairpersons.",
+    "prerequisites": "Approval of University Honors Program",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 478",
+    "name": "Honors Thesis",
+    "credits": "3",
+    "description": "Second of two courses leading to the selection, design, investigation, and completion of an independent, original Honors Thesis project under the guidance of a faculty research advisor. Restricted to students in the University Honors Program with permission of the program director and department chairperson. Students pursuing an interdisciplinary thesis topic may register for three semester hours each in two separate disciplines in consultation with the department chairpersons.",
+    "prerequisites": "Approved 477; approval of University Honors Program",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 480",
+    "name": "Artificial Intelligence",
+    "credits": "3",
+    "description": "Fundamentals concepts and techniques of intelligent systems. Topics includes knowledge representation, search strategies, predicate logic, and expert systems.",
+    "prerequisites": "CSCI 350 or CSCI 249",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 481",
+    "name": "Intelligent Systems and Machine Learning",
+    "credits": "3",
+    "description": "State-of-art techniques in building intelligent systems. Topics include soft computing, agents and multiagent systems, and machine learning.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 482",
+    "name": "Automata Theory",
+    "credits": "3",
+    "description": "Formal languages (regular, context-free, recursive, and recursively enumerable), machine models (deterministic and non-deterministic finite automata, push down automata, Turing machines), grammars (regular, context-free, and unrestricted), interplay among these concepts, Church-Turing thesis, and undecidability.",
+    "prerequisites": "CSCI 341",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 483",
+    "name": "Graph Algorithms",
+    "credits": "3",
+    "description": "Design and analysis of algorithms for problems based on graphs. Classical algorithms and efficient algorithms for restricted domains of graphs will be covered. Analysis of algorithms, complexity classes P, NP, and NP-complete, traversals, bi-connectedness, strongly-connectedness, 2-SAT, planarity testing, and algorithms for restricted classes of graphs.",
+    "prerequisites": "CSCI 341, CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 485",
+    "name": "Evolutionary Computation",
+    "credits": "3",
+    "description": "The history and use of Evolutionary Computation (EC) are explored. Popular approaches to EC (genetic algorithms, genetic programming, evolution strategies, evolutionary programming) are defined and discussed. Coursework includes implementation of evolutionary techniques and review and analysis of literature in the field.",
+    "prerequisites": "CSCI 350",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 490",
+    "name": "Capstone I",
+    "credits": "3",
+    "description": "Examination of principles, practices, and methodology for development of large software systems using data flow and object-oriented methodologies. User interface design, software testing, and software project management. Selecting and planning a team project; this involves team formation, project selection, project planning, and proposal writing and presentation.",
+    "prerequisites": "CSCI 420 for CSCI Majors or CSCI 310 for CIS Majors",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 491",
+    "name": "Capstone II",
+    "credits": "3",
+    "description": "An exercise in the design, implementation, documentation, and deployment of a group project culminating in a presentation to the computer science faculty and industry representatives.",
+    "prerequisites": "CSCI 490",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 498",
+    "name": "Problems in Computer Science",
+    "credits": "1-4",
+    "description": "Individual readings and research in a specialized area. (See CPS 499.) By arrangement. May be taken more than once for additional credit.",
+    "prerequisites": "Permission of department chairperson",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  },
+  {
+    "code": "CSCI 499",
+    "name": "Special Topics in Computer Science",
+    "credits": "1-4",
+    "description": "Lectures or laboratory work in advanced topics from the various areas of computer science. By arrangement. May be taken more than once.",
+    "prerequisites": "Permission of department chairperson",
+    "department": "Computer Science",
+    "university": "University of Dayton",
+    "catalogYear": "2026-2027"
+  }
+]
