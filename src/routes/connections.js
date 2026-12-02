@@ -20,7 +20,13 @@ router.post('/:userId', authenticateToken, async (req, res, next) => {
 
     const result = await pool.query(
       `INSERT INTO connections (user_id, connected_user_id, match_score, status)
-       VALUES ($1, $2, $3, 'pending')
+       SELECT $1, $2, $3, 'pending'
+       WHERE NOT EXISTS (
+         SELECT 1
+         FROM connections
+         WHERE (user_id = $1 AND connected_user_id = $2)
+            OR (user_id = $2 AND connected_user_id = $1)
+       )
        ON CONFLICT (user_id, connected_user_id) DO NOTHING
        RETURNING *`,
       [userId, targetUserId, matchScore]
