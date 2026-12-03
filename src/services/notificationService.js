@@ -2,8 +2,9 @@ const pool = require('../config/database');
 const { io } = require('../socket');
 
 class NotificationService {
-  async createNotification(userId, type, title, message, link = null) {
-    const result = await pool.query(
+  async createNotification(userId, type, title, message, link = null, options = {}) {
+    const db = options.client || pool;
+    const result = await db.query(
       `INSERT INTO notifications (user_id, type, title, message, link)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
@@ -12,12 +13,27 @@ class NotificationService {
 
     const notification = result.rows[0];
 
-    // Emit real-time notification via Socket.io
-    if (io) {
+    // Emit real-time notification via Socket.io. Callers that pass a
+    // transaction client defer the emit until after commit.
+    if (!options.deferEmit && io) {
       io.to(`user:${userId}`).emit('notification', notification);
     }
 
     return notification;
+  }
+
+  emitNotification(userId, notification) {
+    try {
+      // Require at emit time. notificationService is loaded while socket/index.js
+      // is still initializing, so a top-level getIO binding is empty.
+      const { getIO } = require('../socket');
+      const socketIo = getIO();
+      if (socketIo) {
+        socketIo.to(`user:${userId}`).emit('notification', notification);
+      }
+    } catch (error) {
+      // Socket.io is not initialized in tests and one-off scripts.
+    }
   }
 
   async getNotifications(userId, limit = 50, offset = 0) {
@@ -76,13 +92,14 @@ class NotificationService {
     );
   }
 
-  async notifyConnectionRequest(userId, requesterId, requesterName) {
+  async notifyConnectionRequest(userId, requesterId, requesterName, options = {}) {
     return this.createNotification(
       userId,
       'connection_request',
       'New Connection Request',
       `${requesterName} wants to connect with you`,
-      '/connections'
+      '/connections',
+      options
     );
   }
 

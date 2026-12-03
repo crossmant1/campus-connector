@@ -24,6 +24,36 @@ async function runMigrations() {
         ADD COLUMN IF NOT EXISTS catalog_year VARCHAR(20)
     `);
 
+    await pool.query(`
+      DELETE FROM connections AS loser
+      WHERE loser.id IN (
+        SELECT c.id
+        FROM connections c
+        JOIN connections other
+          ON c.user_id = other.connected_user_id
+         AND c.connected_user_id = other.user_id
+         AND c.id <> other.id
+        WHERE c.status IN ('pending', 'accepted')
+          AND other.status IN ('pending', 'accepted')
+          AND (
+            (other.status = 'accepted' AND c.status = 'pending')
+            OR (
+              c.status = other.status
+              AND (other.created_at, other.id) < (c.created_at, c.id)
+            )
+          )
+      )
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS connections_active_pair_idx
+      ON connections (
+        LEAST(user_id, connected_user_id),
+        GREATEST(user_id, connected_user_id)
+      )
+      WHERE status IN ('pending', 'accepted')
+    `);
+
     logger.info('Database migrations completed successfully');
     process.exit(0);
   } catch (error) {
