@@ -107,8 +107,8 @@ function scoreMatch(data) {
 }
 
 class MatchingService {
-  async calculateMatchScore(userId1, userId2) {
-    const client = await pool.connect();
+  async calculateMatchScore(userId1, userId2, db = null) {
+    const client = db || await pool.connect();
     try {
       const result = await client.query(
         `SELECT
@@ -129,7 +129,9 @@ class MatchingService {
 
       return scoreMatch(result.rows[0] || {});
     } finally {
-      client.release();
+      if (!db) {
+        client.release();
+      }
     }
   }
 

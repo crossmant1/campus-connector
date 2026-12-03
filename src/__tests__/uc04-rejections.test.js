@@ -95,4 +95,94 @@ describe('UC-04 rejection scenarios', () => {
     expect(health.status).toBe(200);
     expect(health.body.status).toBe('ok');
   });
+
+  test('Given the other student already sent a request, When this student connects, Then the system reports the incoming request', async () => {
+    const sender = await createStudent('incoming-sender');
+    const target = await createStudent('incoming-target');
+
+    const incoming = await request(app)
+      .post(`/api/connections/${sender.id}`)
+      .set('Authorization', `Bearer ${accessToken(target)}`);
+
+    expect(incoming.status).toBe(200);
+
+    const duplicate = await request(app)
+      .post(`/api/connections/${target.id}`)
+      .set('Authorization', `Bearer ${accessToken(sender)}`);
+
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.error).toBe(
+      'This student already sent you a connection request.'
+    );
+  });
+
+  test('Given an accepted connection, When either student sends again, Then the system reports they are already connected', async () => {
+    const sender = await createStudent('accepted-sender');
+    const target = await createStudent('accepted-target');
+
+    const created = await request(app)
+      .post(`/api/connections/${target.id}`)
+      .set('Authorization', `Bearer ${accessToken(sender)}`);
+
+    expect(created.status).toBe(200);
+
+    const accepted = await request(app)
+      .put(`/api/connections/${created.body.connection.id}/accept`)
+      .set('Authorization', `Bearer ${accessToken(target)}`);
+
+    expect(accepted.status).toBe(200);
+
+    const fromSender = await request(app)
+      .post(`/api/connections/${target.id}`)
+      .set('Authorization', `Bearer ${accessToken(sender)}`);
+    const fromTarget = await request(app)
+      .post(`/api/connections/${sender.id}`)
+      .set('Authorization', `Bearer ${accessToken(target)}`);
+
+    expect(fromSender.status).toBe(409);
+    expect(fromSender.body.error).toBe('You are already connected with this student.');
+    expect(fromTarget.status).toBe(409);
+    expect(fromTarget.body.error).toBe('You are already connected with this student.');
+  });
+
+  test('Given a rejected connection, When the other student sends a request, Then the system reopens one pending row', async () => {
+    const sender = await createStudent('rejected-sender');
+    const target = await createStudent('rejected-target');
+
+    const created = await request(app)
+      .post(`/api/connections/${target.id}`)
+      .set('Authorization', `Bearer ${accessToken(sender)}`);
+
+    expect(created.status).toBe(200);
+
+    const rejected = await request(app)
+      .put(`/api/connections/${created.body.connection.id}/reject`)
+      .set('Authorization', `Bearer ${accessToken(target)}`);
+
+    expect(rejected.status).toBe(200);
+
+    const resent = await request(app)
+      .post(`/api/connections/${sender.id}`)
+      .set('Authorization', `Bearer ${accessToken(target)}`);
+
+    expect(resent.status).toBe(200);
+    expect(resent.body.connection.status).toBe('pending');
+    expect(resent.body.connection.user_id).toBe(target.id);
+    expect(resent.body.connection.connected_user_id).toBe(sender.id);
+
+    const rows = await pool.query(
+      `SELECT user_id, connected_user_id, status
+       FROM connections
+       WHERE (user_id = $1 AND connected_user_id = $2)
+          OR (user_id = $2 AND connected_user_id = $1)`,
+      [sender.id, target.id]
+    );
+
+    expect(rows.rows).toHaveLength(1);
+    expect(rows.rows[0]).toMatchObject({
+      user_id: target.id,
+      connected_user_id: sender.id,
+      status: 'pending',
+    });
+  });
 });
