@@ -9,6 +9,7 @@ export default function DashboardPage() {
   const { user, fetchCurrentUser } = useAuthStore();
   const [suggestions, setSuggestions] = useState([]);
   const [matchError, setMatchError] = useState<string | null>(null);
+  const [profileIncomplete, setProfileIncomplete] = useState(false);
   const [groups, setGroups] = useState([]);
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,11 +30,13 @@ export default function DashboardPage() {
       if (suggestionsRes.status === 'fulfilled') {
         setSuggestions(suggestionsRes.value.data.suggestions);
         setMatchError(null);
+        setProfileIncomplete(false);
       } else {
         setSuggestions([]);
-        const apiError = suggestionsRes.reason?.response?.data?.error;
+        const response = suggestionsRes.reason?.response;
+        setProfileIncomplete(response?.status === 400);
         setMatchError(
-          apiError || 'Could not load match suggestions. Sign in again and retry.'
+          response?.data?.error || 'Could not load match suggestions. Sign in again and retry.'
         );
       }
 
@@ -90,9 +93,16 @@ export default function DashboardPage() {
                   Suggested Connections
                 </h3>
                 {matchError ? (
-                  <p className="text-sm text-red-600" role="alert">
-                    {matchError}
-                  </p>
+                  <div className="space-y-3">
+                    <p className="text-sm text-red-600" role="alert">
+                      {matchError}
+                    </p>
+                    {profileIncomplete && (
+                      <Link href="/profile" className="text-sm font-medium text-primary hover:text-primary/80">
+                        Complete your profile
+                      </Link>
+                    )}
+                  </div>
                 ) : suggestions.length === 0 ? (
                   <p className="text-gray-500 text-sm">No suggestions available</p>
                 ) : (
@@ -113,6 +123,12 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 )}
+                <Link
+                  href="/matches"
+                  className="mt-4 inline-flex text-sm font-medium text-primary hover:text-primary/80"
+                >
+                  View more
+                </Link>
               </div>
             </div>
 
@@ -162,10 +178,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
-              <p className="font-medium">Find Study Partners</p>
-            </button>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Browse Events</p>
             </button>
