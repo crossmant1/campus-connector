@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 
 export default function DashboardPage() {
-  const { user } = useAuthStore();
+  const { user, fetchCurrentUser } = useAuthStore();
   const [suggestions, setSuggestions] = useState([]);
   const [matchError, setMatchError] = useState<string | null>(null);
   const [groups, setGroups] = useState([]);
@@ -13,8 +14,9 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    fetchCurrentUser();
     fetchDashboardData();
-  }, []);
+  }, [fetchCurrentUser]);
 
   const fetchDashboardData = async () => {
     try {
@@ -65,8 +67,14 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <h1 className="text-2xl font-bold text-primary">CampusConnect</h1>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-3">
               <span className="text-gray-700">Welcome, {user?.name}</span>
+              <Link
+                href="/profile"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                My Profile
+              </Link>
             </div>
           </div>
         </div>
@@ -154,7 +162,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Find Study Partners</p>
             </button>
@@ -163,9 +171,6 @@ export default function DashboardPage() {
             </button>
             <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Messages</p>
-            </button>
-            <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
-              <p className="font-medium">My Profile</p>
             </button>
           </div>
         </div>
