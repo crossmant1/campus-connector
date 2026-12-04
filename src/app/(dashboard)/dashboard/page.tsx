@@ -123,6 +123,12 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 )}
+                <Link
+                  href="/matches"
+                  className="mt-4 inline-flex text-sm font-medium text-primary hover:text-primary/80"
+                >
+                  View more
+                </Link>
               </div>
             </div>
 
@@ -172,10 +178,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link href="/matches" className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
-              <p className="font-medium">Find Study Partners</p>
-            </Link>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Browse Events</p>
             </button>
