@@ -213,6 +213,12 @@ CREATE INDEX idx_user_skills_user_id ON user_skills(user_id);
 CREATE INDEX idx_user_courses_user_id ON user_courses(user_id);
 CREATE INDEX idx_connections_user_id ON connections(user_id);
 CREATE INDEX idx_connections_status ON connections(status);
+CREATE UNIQUE INDEX IF NOT EXISTS connections_active_pair_idx
+ON connections (
+    LEAST(user_id, connected_user_id),
+    GREATEST(user_id, connected_user_id)
+)
+WHERE status IN ('pending', 'accepted');
 CREATE INDEX idx_group_members_user_id ON group_members(user_id);
 CREATE INDEX idx_group_members_group_id ON group_members(group_id);
 CREATE INDEX idx_events_date ON events(event_date);
