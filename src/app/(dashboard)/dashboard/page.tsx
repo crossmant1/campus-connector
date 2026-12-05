@@ -2,16 +2,27 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 
-interface ConnectionRequest {
+interface ConnectionRecord {
   id: string;
   name: string;
   department: string | null;
+  user_id?: string;
+  connected_user_id?: string;
+}
+
+function otherParticipantId(connection: ConnectionRecord, currentUserId?: string) {
+  if (!currentUserId || !connection.user_id || !connection.connected_user_id) {
+    return null;
+  }
+  return connection.user_id === currentUserId ? connection.connected_user_id : connection.user_id;
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { user, fetchCurrentUser } = useAuthStore();
   const [suggestions, setSuggestions] = useState([]);
   const [matchError, setMatchError] = useState<string | null>(null);
@@ -23,13 +34,16 @@ export default function DashboardPage() {
   const [connectingIds, setConnectingIds] = useState<Set<string>>(() => new Set());
   const [sentIds, setSentIds] = useState<string[]>([]);
   const [connectErrors, setConnectErrors] = useState<Record<string, string>>({});
-  const [requests, setRequests] = useState<ConnectionRequest[]>([]);
+  const [requests, setRequests] = useState<ConnectionRecord[]>([]);
   const [requestsError, setRequestsError] = useState<string | null>(null);
   const requestActionIdsRef = useRef(new Set<string>());
   const [requestActionIds, setRequestActionIds] = useState<Set<string>>(() => new Set());
   const [requestErrors, setRequestErrors] = useState<Record<string, string>>({});
-  const [connections, setConnections] = useState<ConnectionRequest[]>([]);
+  const [connections, setConnections] = useState<ConnectionRecord[]>([]);
   const [connectionsError, setConnectionsError] = useState<string | null>(null);
+  const openingIdsRef = useRef(new Set<string>());
+  const [openingIds, setOpeningIds] = useState<Set<string>>(() => new Set());
+  const [messageErrors, setMessageErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchCurrentUser();
@@ -116,6 +130,39 @@ export default function DashboardPage() {
     }
   };
 
+  const openConversation = async (connection: ConnectionRecord) => {
+    const recipientId = otherParticipantId(connection, user?.id);
+    if (!recipientId) {
+      setMessageErrors((current) => ({
+        ...current,
+        [connection.id]: 'Could not open this conversation.',
+      }));
+      return;
+    }
+    if (openingIdsRef.current.has(connection.id)) {
+      return;
+    }
+    openingIdsRef.current.add(connection.id);
+    setOpeningIds(new Set(openingIdsRef.current));
+    setMessageErrors((current) => {
+      const next = { ...current };
+      delete next[connection.id];
+      return next;
+    });
+    try {
+      const response = await api.post('/messages/conversations/direct', { recipientId });
+      router.push(`/messages/${response.data.conversationId}`);
+    } catch (error: any) {
+      setMessageErrors((current) => ({
+        ...current,
+        [connection.id]: error?.response?.data?.error || 'Could not open this conversation.',
+      }));
+    } finally {
+      openingIdsRef.current.delete(connection.id);
+      setOpeningIds(new Set(openingIdsRef.current));
+    }
+  };
+
   const respondToRequest = async (connectionId: string, action: 'accept' | 'reject') => {
     if (requestActionIdsRef.current.has(connectionId)) {
       return;
@@ -167,7 +214,13 @@ export default function DashboardPage() {
               <h1 className="text-2xl font-bold text-primary">CampusConnect</h1>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-gray-700">Welcome, {user?.name}</span>
+              <span className="hidden text-gray-700 sm:inline">Welcome, {user?.name}</span>
+              <Link
+                href="/messages"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                Messages
+              </Link>
               <Link
                 href="/profile"
                 className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
@@ -194,9 +247,24 @@ export default function DashboardPage() {
                 ) : (
                   <div className="space-y-3">
                     {connections.map((connection) => (
-                      <div key={connection.id}>
-                        <p className="font-medium">{connection.name}</p>
-                        <p className="text-sm text-gray-500">{connection.department}</p>
+                      <div key={connection.id} className="flex items-center justify-between gap-4">
+                        <div>
+                          <p className="font-medium">{connection.name}</p>
+                          <p className="text-sm text-gray-500">{connection.department}</p>
+                          {messageErrors[connection.id] && (
+                            <p className="mt-1 text-xs text-red-600" role="alert">
+                              {messageErrors[connection.id]}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={openingIds.has(connection.id)}
+                          onClick={() => openConversation(connection)}
+                          className="text-sm text-primary hover:text-primary/80 disabled:opacity-50"
+                        >
+                          Message
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -361,9 +429,9 @@ export default function DashboardPage() {
             <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Browse Events</p>
             </button>
-            <button className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
+            <Link href="/messages" className="bg-white p-4 rounded-lg shadow hover:shadow-md transition">
               <p className="font-medium">Messages</p>
-            </button>
+            </Link>
           </div>
         </div>
       </main>
