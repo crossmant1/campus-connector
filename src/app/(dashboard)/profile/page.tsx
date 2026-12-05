@@ -386,7 +386,7 @@ export default function ProfilePage() {
                 id="course-search"
                 value={courseQuery}
                 onChange={(event) => setCourseQuery(event.target.value)}
-                placeholder="Code or course name"
+                placeholder="Code, name, or department"
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
               />
             </div>

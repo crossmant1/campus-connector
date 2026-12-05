@@ -4,11 +4,59 @@ const pool = require('../config/database');
 const logger = require('../utils/logger');
 const catalog = require('./data/cps-courses.json');
 
+async function upsertCourseCatalog(client) {
+  const courseIdsByCode = {};
+
+  for (const course of catalog) {
+    const result = await client.query(
+      `INSERT INTO courses (
+         code, name, department, university, credits, description, prerequisites, catalog_year
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (code, university) DO UPDATE SET
+         name = EXCLUDED.name,
+         department = EXCLUDED.department,
+         credits = EXCLUDED.credits,
+         description = EXCLUDED.description,
+         prerequisites = EXCLUDED.prerequisites,
+         catalog_year = EXCLUDED.catalog_year
+       RETURNING id`,
+      [
+        course.code,
+        course.name,
+        course.department,
+        course.university,
+        course.credits,
+        course.description,
+        course.prerequisites,
+        course.catalogYear,
+      ]
+    );
+    courseIdsByCode[course.code] = result.rows[0].id;
+  }
+
+  return courseIdsByCode;
+}
+
 async function seedDatabase() {
+  const catalogClient = await pool.connect();
+  try {
+    logger.info('Starting database seeding...');
+    await catalogClient.query('BEGIN');
+    await upsertCourseCatalog(catalogClient);
+    await catalogClient.query('COMMIT');
+    logger.info(`Upserted ${catalog.length} catalog courses`);
+  } catch (error) {
+    await catalogClient.query('ROLLBACK');
+    logger.error('Catalog upsert failed:', error);
+    process.exit(1);
+  } finally {
+    catalogClient.release();
+  }
+
   const client = await pool.connect();
   
   try {
-    logger.info('Starting database seeding...');
     await client.query('BEGIN');
 
     // Create admin user
@@ -87,35 +135,7 @@ async function seedDatabase() {
       }
     }
 
-    const courseIdsByCode = {};
-
-    for (const course of catalog) {
-      const result = await client.query(
-        `INSERT INTO courses (
-           code, name, department, university, credits, description, prerequisites, catalog_year
-         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         ON CONFLICT (code, university) DO UPDATE SET
-           name = EXCLUDED.name,
-           department = EXCLUDED.department,
-           credits = EXCLUDED.credits,
-           description = EXCLUDED.description,
-           prerequisites = EXCLUDED.prerequisites,
-           catalog_year = EXCLUDED.catalog_year
-         RETURNING id`,
-        [
-          course.code,
-          course.name,
-          course.department,
-          course.university,
-          course.credits,
-          course.description,
-          course.prerequisites,
-          course.catalogYear,
-        ]
-      );
-      courseIdsByCode[course.code] = result.rows[0].id;
-    }
+    const courseIdsByCode = await upsertCourseCatalog(client);
 
     const sharedCodes = ['CSCI 150', 'CSCI 151', 'CSCI 350'];
     for (let i = 0; i < students.length; i++) {
@@ -218,4 +238,8 @@ async function seedDatabase() {
   }
 }
 
-seedDatabase();
+if (require.main === module) {
+  seedDatabase();
+}
+
+module.exports = { upsertCourseCatalog };
