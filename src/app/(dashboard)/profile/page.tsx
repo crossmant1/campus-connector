@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
+import LogoutButton from '@/components/LogoutButton';
 import api from '@/lib/api';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -261,10 +262,11 @@ export default function ProfilePage() {
                 CampusConnect
               </Link>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center gap-3">
               <Link href="/dashboard" className="text-sm text-primary hover:text-primary/80">
                 Dashboard
               </Link>
+              <LogoutButton />
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
+import LogoutButton from '@/components/LogoutButton';
 import api from '@/lib/api';
 
 interface MatchSuggestion {
@@ -98,6 +99,7 @@ export default function MatchesPage() {
               >
                 My Profile
               </Link>
+              <LogoutButton />
             </div>
           </div>
         </div>
