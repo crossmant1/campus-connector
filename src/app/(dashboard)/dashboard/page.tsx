@@ -1,9 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
+
+interface ConnectionRequest {
+  id: string;
+  name: string;
+  department: string | null;
+}
 
 export default function DashboardPage() {
   const { user, fetchCurrentUser } = useAuthStore();
@@ -13,6 +19,17 @@ export default function DashboardPage() {
   const [groups, setGroups] = useState([]);
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const connectingIdsRef = useRef(new Set<string>());
+  const [connectingIds, setConnectingIds] = useState<Set<string>>(() => new Set());
+  const [sentIds, setSentIds] = useState<string[]>([]);
+  const [connectErrors, setConnectErrors] = useState<Record<string, string>>({});
+  const [requests, setRequests] = useState<ConnectionRequest[]>([]);
+  const [requestsError, setRequestsError] = useState<string | null>(null);
+  const requestActionIdsRef = useRef(new Set<string>());
+  const [requestActionIds, setRequestActionIds] = useState<Set<string>>(() => new Set());
+  const [requestErrors, setRequestErrors] = useState<Record<string, string>>({});
+  const [connections, setConnections] = useState<ConnectionRequest[]>([]);
+  const [connectionsError, setConnectionsError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchCurrentUser();
@@ -21,10 +38,12 @@ export default function DashboardPage() {
 
   const fetchDashboardData = async () => {
     try {
-      const [suggestionsRes, groupsRes, eventsRes] = await Promise.allSettled([
+      const [suggestionsRes, groupsRes, eventsRes, requestsRes, connectionsRes] = await Promise.allSettled([
         api.get('/matching/suggestions?limit=5'),
         api.get('/groups/user/my-groups'),
         api.get('/events?upcoming=true&limit=5'),
+        api.get('/connections/pending'),
+        api.get('/connections'),
       ]);
 
       if (suggestionsRes.status === 'fulfilled') {
@@ -46,11 +65,88 @@ export default function DashboardPage() {
       if (eventsRes.status === 'fulfilled') {
         setEvents(eventsRes.value.data.events);
       }
+
+      if (requestsRes.status === 'fulfilled') {
+        setRequests(requestsRes.value.data.requests || []);
+        setRequestsError(null);
+      } else {
+        setRequestsError(
+          requestsRes.reason?.response?.data?.error || 'Could not load connection requests.'
+        );
+      }
+
+      if (connectionsRes.status === 'fulfilled') {
+        setConnections(connectionsRes.value.data.connections || []);
+        setConnectionsError(null);
+      } else {
+        setConnectionsError(
+          connectionsRes.reason?.response?.data?.error || 'Could not load connections.'
+        );
+      }
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       setMatchError('Could not load match suggestions. Sign in again and retry.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const connectWith = async (userId: string) => {
+    if (connectingIdsRef.current.has(userId)) {
+      return;
+    }
+    connectingIdsRef.current.add(userId);
+    setConnectingIds(new Set(connectingIdsRef.current));
+    setConnectErrors((current) => {
+      const next = { ...current };
+      delete next[userId];
+      return next;
+    });
+    try {
+      await api.post(`/connections/${userId}`);
+      setSentIds((current) => [...current, userId]);
+    } catch (error: any) {
+      setConnectErrors((current) => ({
+        ...current,
+        [userId]: error?.response?.data?.error || 'Could not send a connection request.',
+      }));
+    } finally {
+      connectingIdsRef.current.delete(userId);
+      setConnectingIds(new Set(connectingIdsRef.current));
+    }
+  };
+
+  const respondToRequest = async (connectionId: string, action: 'accept' | 'reject') => {
+    if (requestActionIdsRef.current.has(connectionId)) {
+      return;
+    }
+    requestActionIdsRef.current.add(connectionId);
+    setRequestActionIds(new Set(requestActionIdsRef.current));
+    setRequestErrors((current) => {
+      const next = { ...current };
+      delete next[connectionId];
+      return next;
+    });
+    try {
+      await api.put(`/connections/${connectionId}/${action}`);
+      const accepted = requests.find((request) => request.id === connectionId);
+      setRequests((current) => current.filter((request) => request.id !== connectionId));
+      if (action === 'accept' && accepted) {
+        setConnections((current) =>
+          current.some((connection) => connection.id === accepted.id)
+            ? current
+            : [accepted, ...current]
+        );
+      }
+    } catch (error: any) {
+      setRequestErrors((current) => ({
+        ...current,
+        [connectionId]:
+          error?.response?.data?.error || `Could not ${action} this connection request.`,
+      }));
+    } finally {
+      requestActionIdsRef.current.delete(connectionId);
+      setRequestActionIds(new Set(requestActionIdsRef.current));
     }
   };
 
@@ -86,6 +182,28 @@ export default function DashboardPage() {
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="bg-white overflow-hidden shadow rounded-lg">
+              <div className="px-4 py-5 sm:p-6">
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Connections</h3>
+                {connectionsError ? (
+                  <p className="text-sm text-red-600" role="alert">
+                    {connectionsError}
+                  </p>
+                ) : connections.length === 0 ? (
+                  <p className="text-gray-500 text-sm">No connections yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {connections.map((connection) => (
+                      <div key={connection.id}>
+                        <p className="font-medium">{connection.name}</p>
+                        <p className="text-sm text-gray-500">{connection.department}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* Suggested Connections */}
             <div className="bg-white overflow-hidden shadow rounded-lg">
               <div className="px-4 py-5 sm:p-6">
@@ -108,17 +226,31 @@ export default function DashboardPage() {
                 ) : (
                   <div className="space-y-3">
                     {suggestions.map((suggestion: any) => (
-                      <div key={suggestion.id} className="flex items-center justify-between">
+                      <div key={suggestion.id} className="flex items-center justify-between gap-4">
                         <div>
                           <p className="font-medium">{suggestion.name}</p>
                           <p className="text-sm text-gray-500">{suggestion.department}</p>
                           <p className="text-xs text-primary">
                             {suggestion.matchScore}% match
                           </p>
+                          {connectErrors[suggestion.id] && (
+                            <p className="mt-1 text-xs text-red-600" role="alert">
+                              {connectErrors[suggestion.id]}
+                            </p>
+                          )}
                         </div>
-                        <button className="text-sm text-primary hover:text-primary/80">
-                          Connect
-                        </button>
+                        {sentIds.includes(suggestion.id) ? (
+                          <span className="text-sm text-gray-500">Request sent</span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={connectingIds.has(suggestion.id)}
+                            onClick={() => connectWith(suggestion.id)}
+                            className="text-sm text-primary hover:text-primary/80 disabled:opacity-50"
+                          >
+                            Connect
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -129,6 +261,53 @@ export default function DashboardPage() {
                 >
                   View more
                 </Link>
+              </div>
+            </div>
+
+            <div className="bg-white overflow-hidden shadow rounded-lg">
+              <div className="px-4 py-5 sm:p-6">
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Connection requests</h3>
+                {requestsError ? (
+                  <p className="text-sm text-red-600" role="alert">
+                    {requestsError}
+                  </p>
+                ) : requests.length === 0 ? (
+                  <p className="text-gray-500 text-sm">No pending requests</p>
+                ) : (
+                  <div className="space-y-3">
+                    {requests.map((request) => (
+                      <div key={request.id} className="flex items-center justify-between gap-4">
+                        <div>
+                          <p className="font-medium">{request.name}</p>
+                          <p className="text-sm text-gray-500">{request.department}</p>
+                          {requestErrors[request.id] && (
+                            <p className="mt-1 text-xs text-red-600" role="alert">
+                              {requestErrors[request.id]}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 gap-3">
+                          <button
+                            type="button"
+                            disabled={requestActionIds.has(request.id)}
+                            onClick={() => respondToRequest(request.id, 'accept')}
+                            className="text-sm text-primary hover:text-primary/80 disabled:opacity-50"
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            disabled={requestActionIds.has(request.id)}
+                            onClick={() => respondToRequest(request.id, 'reject')}
+                            className="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-50"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

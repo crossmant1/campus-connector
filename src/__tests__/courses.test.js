@@ -101,6 +101,21 @@ describe('course catalog', () => {
     ]);
   });
 
+  test('GET /api/courses matches the department', async () => {
+    const user = await createStudent();
+    const token = accessToken(user);
+
+    const response = await request(app)
+      .get('/api/courses')
+      .query({ q: FIXTURE.department })
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.courses).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: fixtureId, department: FIXTURE.department }),
+    ]));
+  });
+
   test('POST /api/profile/courses adds a catalog course once', async () => {
     const user = await createStudent();
     const token = accessToken(user);

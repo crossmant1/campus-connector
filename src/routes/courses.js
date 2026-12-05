@@ -16,7 +16,7 @@ router.get('/', authenticateToken, async (req, res, next) => {
 
     if (q) {
       params.push(`%${q.replace(/[%_]/g, '')}%`);
-      sql += ' WHERE code ILIKE $1 OR name ILIKE $1';
+      sql += ' WHERE code ILIKE $1 OR name ILIKE $1 OR department ILIKE $1';
     }
 
     sql += ' ORDER BY code';

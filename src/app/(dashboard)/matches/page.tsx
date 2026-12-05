@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
@@ -18,6 +18,10 @@ export default function MatchesPage() {
   const [matchError, setMatchError] = useState<string | null>(null);
   const [profileIncomplete, setProfileIncomplete] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const connectingIdsRef = useRef(new Set<string>());
+  const [connectingIds, setConnectingIds] = useState<Set<string>>(() => new Set());
+  const [sentIds, setSentIds] = useState<string[]>([]);
+  const [connectErrors, setConnectErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchCurrentUser();
@@ -42,6 +46,31 @@ export default function MatchesPage() {
 
     loadMatches();
   }, [fetchCurrentUser]);
+
+  const connectWith = async (userId: string) => {
+    if (connectingIdsRef.current.has(userId)) {
+      return;
+    }
+    connectingIdsRef.current.add(userId);
+    setConnectingIds(new Set(connectingIdsRef.current));
+    setConnectErrors((current) => {
+      const next = { ...current };
+      delete next[userId];
+      return next;
+    });
+    try {
+      await api.post(`/connections/${userId}`);
+      setSentIds((current) => [...current, userId]);
+    } catch (error: any) {
+      setConnectErrors((current) => ({
+        ...current,
+        [userId]: error?.response?.data?.error || 'Could not send a connection request.',
+      }));
+    } finally {
+      connectingIdsRef.current.delete(userId);
+      setConnectingIds(new Set(connectingIdsRef.current));
+    }
+  };
 
   if (isLoading) {
     return (
@@ -94,10 +123,29 @@ export default function MatchesPage() {
             ) : (
               <ul className="divide-y">
                 {suggestions.map((suggestion) => (
-                  <li key={suggestion.id} className="py-3">
-                    <p className="font-medium text-gray-900">{suggestion.name}</p>
-                    <p className="text-sm text-gray-500">{suggestion.department}</p>
-                    <p className="text-xs text-primary">{suggestion.matchScore}% match</p>
+                  <li key={suggestion.id} className="flex items-center justify-between gap-4 py-3">
+                    <div>
+                      <p className="font-medium text-gray-900">{suggestion.name}</p>
+                      <p className="text-sm text-gray-500">{suggestion.department}</p>
+                      <p className="text-xs text-primary">{suggestion.matchScore}% match</p>
+                      {connectErrors[suggestion.id] && (
+                        <p className="mt-1 text-xs text-red-600" role="alert">
+                          {connectErrors[suggestion.id]}
+                        </p>
+                      )}
+                    </div>
+                    {sentIds.includes(suggestion.id) ? (
+                      <span className="text-sm text-gray-500">Request sent</span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={connectingIds.has(suggestion.id)}
+                        onClick={() => connectWith(suggestion.id)}
+                        className="text-sm text-primary hover:text-primary/80 disabled:opacity-50"
+                      >
+                        Connect
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
