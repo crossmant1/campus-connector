@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
+import LogoutButton from '@/components/LogoutButton';
 import api from '@/lib/api';
 import { getSocket, initializeSocket } from '@/lib/socket';
 import type { Socket } from 'socket.io-client';
@@ -472,6 +473,7 @@ export default function MessagesShell({ conversationId }: { conversationId?: str
               >
                 My Profile
               </Link>
+              <LogoutButton />
             </div>
           </div>
         </div>

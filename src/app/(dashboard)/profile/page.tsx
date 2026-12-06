@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
+import LogoutButton from '@/components/LogoutButton';
 import api from '@/lib/api';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -271,6 +272,7 @@ export default function ProfilePage() {
               >
                 Messages
               </Link>
+              <LogoutButton />
             </div>
           </div>
         </div>
