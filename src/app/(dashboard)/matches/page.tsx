@@ -91,7 +91,13 @@ export default function MatchesPage() {
               </Link>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-gray-700">Welcome, {user?.name}</span>
+              <span className="hidden text-gray-700 sm:inline">Welcome, {user?.name}</span>
+              <Link
+                href="/messages"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                Messages
+              </Link>
               <Link
                 href="/profile"
                 className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
