@@ -322,7 +322,7 @@ socket.auth = { token: 'jwt_token' };
 
 - Authentication endpoints: 5 requests per 15 minutes
 - API endpoints: 100 requests per 15 minutes
-- Message endpoints: 30 requests per minute
+- Direct conversation creation and socket message sends: 30 per minute
 
 ## Error Responses
 

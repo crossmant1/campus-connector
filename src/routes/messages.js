@@ -2,22 +2,45 @@ const express = require('express');
 const pool = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
 const { messageLimiter } = require('../middleware/rateLimiter');
+const {
+  NOT_CONNECTED,
+  hasAcceptedConnection,
+  getConversationAccess,
+  accessError,
+} = require('../services/conversationAccess');
 
 const router = express.Router();
 
+function sortedPair(leftId, rightId) {
+  return leftId < rightId ? [leftId, rightId] : [rightId, leftId];
+}
+
 // Get or create direct conversation
-router.post('/conversations/direct', authenticateToken, async (req, res, next) => {
+router.post('/conversations/direct', messageLimiter, authenticateToken, async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { recipientId } = req.body;
+
+    if (!recipientId) {
+      return res.status(400).json({ error: 'Recipient is required' });
+    }
 
     if (userId === recipientId) {
       return res.status(400).json({ error: 'Cannot create conversation with yourself' });
     }
 
+    const connected = await hasAcceptedConnection(userId, recipientId);
+    if (!connected) {
+      return res.status(403).json({ error: NOT_CONNECTED });
+    }
+
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query(
+        'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
+        sortedPair(userId, recipientId)
+      );
 
       // Check if conversation already exists
       const existingConv = await client.query(
@@ -69,7 +92,7 @@ router.get('/conversations', authenticateToken, async (req, res, next) => {
     const userId = req.user.id;
 
     const result = await pool.query(
-      `SELECT DISTINCT c.id, c.type, c.created_at, c.updated_at,
+      `SELECT c.id, c.type, c.created_at, c.updated_at,
               sg.name as group_name,
               (SELECT content FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message,
               (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message_time,
@@ -114,14 +137,9 @@ router.get('/conversations/:conversationId/messages', authenticateToken, async (
     const limit = parseInt(req.query.limit) || 50;
     const before = req.query.before; // Message ID for pagination
 
-    // Verify user is participant
-    const participantCheck = await pool.query(
-      'SELECT 1 FROM conversation_participants WHERE conversation_id = $1 AND user_id = $2',
-      [conversationId, userId]
-    );
-
-    if (participantCheck.rows.length === 0) {
-      return res.status(403).json({ error: 'Not a participant of this conversation' });
+    const access = await getConversationAccess(userId, conversationId);
+    if (!access.allowed) {
+      return res.status(403).json({ error: accessError(access) });
     }
 
     let query = `

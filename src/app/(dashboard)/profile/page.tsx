@@ -266,6 +266,12 @@ export default function ProfilePage() {
               <Link href="/dashboard" className="text-sm text-primary hover:text-primary/80">
                 Dashboard
               </Link>
+              <Link
+                href="/messages"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                Messages
+              </Link>
               <LogoutButton />
             </div>
           </div>

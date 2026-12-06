@@ -82,13 +82,13 @@ class NotificationService {
   }
 
   // Notification type helpers
-  async notifyNewMessage(userId, senderId, senderName) {
+  async notifyNewMessage(userId, senderId, senderName, conversationId) {
     return this.createNotification(
       userId,
       'new_message',
       'New Message',
       `${senderName} sent you a message`,
-      '/messages'
+      conversationId ? `/messages/${conversationId}` : '/messages'
     );
   }
 
