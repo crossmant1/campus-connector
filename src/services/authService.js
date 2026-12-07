@@ -63,18 +63,24 @@ class AuthService {
     );
 
     if (result.rows.length === 0) {
-      throw new Error('Invalid credentials');
+      const error = new Error('Invalid credentials');
+      error.statusCode = 401;
+      throw error;
     }
 
     const user = result.rows[0];
 
     if (!user.is_verified) {
-      throw new Error('Please verify your email first');
+      const error = new Error('Please verify your email first');
+      error.statusCode = 403;
+      throw error;
     }
 
     const isValidPassword = await bcrypt.compare(password, user.password_hash);
     if (!isValidPassword) {
-      throw new Error('Invalid credentials');
+      const error = new Error('Invalid credentials');
+      error.statusCode = 401;
+      throw error;
     }
 
     // Update last login
