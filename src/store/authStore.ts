@@ -22,6 +22,13 @@ interface AuthState {
   fetchCurrentUser: () => Promise<void>;
 }
 
+function apiErrorMessage(error: any, fallback: string) {
+  const data = error?.response?.data;
+  if (typeof data === 'string' && data.trim()) return data;
+  const detail = data?.details?.[0]?.msg;
+  return detail || data?.error || data?.message || fallback;
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
@@ -39,7 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       set({ user, isAuthenticated: true });
     } catch (error: any) {
-      throw new Error(error.response?.data?.error || 'Login failed');
+      throw new Error(apiErrorMessage(error, 'Login failed'));
     }
   },
 
@@ -47,9 +54,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await api.post('/auth/register', { email, password, name, university });
     } catch (error: any) {
-      const data = error.response?.data;
-      const detail = data?.details?.[0]?.msg;
-      throw new Error(detail || data?.error || 'Registration failed');
+      throw new Error(apiErrorMessage(error, 'Registration failed'));
     }
   },
 
